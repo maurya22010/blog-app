@@ -28,7 +28,7 @@ export const blogService = {
     return data.data;
   },
 
-  async getBlogById(id: number | string): Promise<Blog> {
+  async getBlogById(id: string): Promise<Blog> {
     const { data } = await apiClient.get<ApiResponse<Blog>>(`/blogs/${id}`);
     return data.data;
   },
@@ -39,15 +39,30 @@ export const blogService = {
   },
 
   async updateBlog(
-    id: number | string,
+    id: string,
     payload: BlogPayload
   ): Promise<{ blog: Blog; message: string }> {
     const { data } = await apiClient.put<ApiResponse<Blog>>(`/blogs/${id}`, payload);
     return { blog: data.data, message: data.message };
   },
 
-  async deleteBlog(id: number | string): Promise<string> {
+  async deleteBlog(id: string): Promise<string> {
     const { data } = await apiClient.delete<ApiResponse<null>>(`/blogs/${id}`);
     return data.message;
+  },
+
+  async uploadImage(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await apiClient.post<ApiResponse<{ image_url: string }>>(
+      '/blogs/upload-image',
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return data.data.image_url;
   },
 };

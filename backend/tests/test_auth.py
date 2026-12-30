@@ -20,7 +20,6 @@ def test_login_success(client):
     assert "password_hash" not in body["data"]["admin"]
     assert settings.access_cookie_name in res.cookies
     assert settings.refresh_cookie_name in res.cookies
-    assert settings.csrf_cookie_name in res.cookies
 
 
 def test_login_invalid_credentials(client):
@@ -60,7 +59,7 @@ def test_me_authenticated(auth_client):
 
 def test_expired_access_token(client):
     expired_payload = {
-        "sub": "1",
+        "sub": "11111111-1111-4111-8111-111111111111",
         "email": TEST_ADMIN_EMAIL,
         "type": ACCESS_TOKEN_TYPE,
         "exp": datetime.now(timezone.utc) - timedelta(minutes=5),
@@ -76,7 +75,7 @@ def test_expired_access_token(client):
 
 def test_expired_refresh_token(client):
     expired_payload = {
-        "sub": "1",
+        "sub": "11111111-1111-4111-8111-111111111111",
         "type": REFRESH_TOKEN_TYPE,
         "exp": datetime.now(timezone.utc) - timedelta(hours=1),
     }
@@ -117,6 +116,7 @@ def test_refresh_token_rotation_and_reuse_prevention(client, db_session):
     assert revoked_count == 1
 
     # Reusing the revoked old refresh token must fail
+    client.cookies.clear()
     client.cookies.set(
         settings.refresh_cookie_name,
         old_refresh,
@@ -131,5 +131,22 @@ def test_logout_revokes_session(auth_client):
     assert res.status_code == 200
     assert res.json()["success"] is True
 
+    # Confirm both access_token and refresh_token cookies are explicitly cleared
+    set_cookie_headers = res.headers.get_list("set-cookie")
+    assert any(
+        f"{settings.access_cookie_name}=" in h and "max-age=0" in h.lower()
+        for h in set_cookie_headers
+    )
+    assert any(
+        f"{settings.refresh_cookie_name}=" in h
+        and "max-age=0" in h.lower()
+        and f"path={settings.api_prefix}/auth" in h.lower()
+        for h in set_cookie_headers
+    )
+
     me_res = auth_client.get(f"{settings.api_prefix}/auth/me")
     assert me_res.status_code == 401
+
+    # Refresh must also fail after logout
+    refresh_res = auth_client.post(f"{settings.api_prefix}/auth/refresh")
+    assert refresh_res.status_code == 401

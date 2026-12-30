@@ -13,7 +13,7 @@ ACCESS_TOKEN_TYPE = "access"
 REFRESH_TOKEN_TYPE = "refresh"
 
 
-def create_access_token(admin_id: int, email: str) -> Tuple[str, datetime]:
+def create_access_token(admin_id: str, email: str) -> Tuple[str, datetime]:
     """Create a signed JWT access token valid for the configured minutes."""
     expires_at = datetime.now(timezone.utc) + timedelta(
         minutes=settings.access_token_expire_minutes
@@ -30,7 +30,7 @@ def create_access_token(admin_id: int, email: str) -> Tuple[str, datetime]:
     return token, expires_at
 
 
-def create_refresh_token(admin_id: int) -> Tuple[str, datetime]:
+def create_refresh_token(admin_id: str) -> Tuple[str, datetime]:
     """Create a signed JWT refresh token valid for the configured hours."""
     expires_at = datetime.now(timezone.utc) + timedelta(
         hours=settings.refresh_token_expire_hours
@@ -90,9 +90,8 @@ def set_auth_cookies(
     response: Response,
     access_token: str,
     refresh_token: str,
-    csrf_token: str,
 ) -> None:
-    """Attach HttpOnly JWT cookies and a readable CSRF cookie to the response."""
+    """Attach HttpOnly access and refresh JWT cookies to the response."""
     secure = settings.effective_cookie_secure
     samesite = settings.cookie_samesite
     domain = settings.cookie_domain or None
@@ -100,7 +99,7 @@ def set_auth_cookies(
     response.set_cookie(
         key=settings.access_cookie_name,
         value=access_token,
-        httponly=True,
+        httponly=settings.cookie_httponly,
         secure=secure,
         samesite=samesite,
         max_age=settings.access_token_expire_minutes * 60,
@@ -110,27 +109,17 @@ def set_auth_cookies(
     response.set_cookie(
         key=settings.refresh_cookie_name,
         value=refresh_token,
-        httponly=True,
+        httponly=settings.cookie_httponly,
         secure=secure,
         samesite=samesite,
         max_age=settings.refresh_token_expire_hours * 3600,
         path=f"{settings.api_prefix}/auth",
         domain=domain,
     )
-    response.set_cookie(
-        key=settings.csrf_cookie_name,
-        value=csrf_token,
-        httponly=False,
-        secure=secure,
-        samesite=samesite,
-        max_age=settings.refresh_token_expire_hours * 3600,
-        path="/",
-        domain=domain,
-    )
 
 
 def clear_auth_cookies(response: Response) -> None:
-    """Clear authentication and CSRF cookies from the client browser."""
+    """Clear authentication cookies from the client browser."""
     secure = settings.effective_cookie_secure
     samesite = settings.cookie_samesite
     domain = settings.cookie_domain or None
@@ -139,6 +128,7 @@ def clear_auth_cookies(response: Response) -> None:
         key=settings.access_cookie_name,
         path="/",
         domain=domain,
+        httponly=settings.cookie_httponly,
         secure=secure,
         samesite=samesite,
     )
@@ -146,13 +136,7 @@ def clear_auth_cookies(response: Response) -> None:
         key=settings.refresh_cookie_name,
         path=f"{settings.api_prefix}/auth",
         domain=domain,
-        secure=secure,
-        samesite=samesite,
-    )
-    response.delete_cookie(
-        key=settings.csrf_cookie_name,
-        path="/",
-        domain=domain,
+        httponly=settings.cookie_httponly,
         secure=secure,
         samesite=samesite,
     )

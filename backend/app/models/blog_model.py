@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
+from uuid import uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
@@ -18,14 +19,19 @@ class Blog(Base):
         Index("ix_blogs_category_created_at", "category", "created_at"),
     )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+        default=lambda: str(uuid4()),
+        index=True,
+    )
     title: Mapped[str] = mapped_column(String(150), unique=True, nullable=False, index=True)
     description: Mapped[str] = mapped_column(String(300), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
     image_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
-    created_by: Mapped[int] = mapped_column(
-        Integer,
+    created_by: Mapped[str] = mapped_column(
+        String(36),
         ForeignKey("admins.id", ondelete="CASCADE"),
         nullable=False,
         index=True,

@@ -65,13 +65,10 @@ def client(db_session):
 
 @pytest.fixture()
 def auth_client(client: TestClient) -> TestClient:
-    """Return a TestClient already logged in as the seeded admin with CSRF header helper."""
+    """Return a TestClient already logged in as the seeded admin."""
     res = client.post(
         f"{settings.api_prefix}/auth/login",
         json={"email": TEST_ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD},
     )
     assert res.status_code == 200
-    csrf_token = client.cookies.get(settings.csrf_cookie_name)
-    assert csrf_token
-    client.headers.update({settings.csrf_header_name: csrf_token})
     return client

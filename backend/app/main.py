@@ -1,11 +1,16 @@
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config.settings import settings
 from app.middleware.error_handler import register_exception_handlers
 from app.routes import auth_routes, blog_routes
+
+UPLOADS_DIR = Path(__file__).resolve().parent.parent / "uploads"
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 logging.basicConfig(
     level=logging.DEBUG if settings.debug else logging.INFO,
@@ -26,10 +31,12 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization", settings.csrf_header_name],
+        allow_headers=["Content-Type", "Authorization"],
     )
 
     register_exception_handlers(app)
+
+    app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
     app.include_router(auth_routes.router, prefix=settings.api_prefix)
     app.include_router(blog_routes.router, prefix=settings.api_prefix)

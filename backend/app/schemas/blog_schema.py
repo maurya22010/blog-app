@@ -21,12 +21,10 @@ ALLOWED_SORT_FIELDS = {"created_at", "updated_at", "title"}
 ALLOWED_SORT_ORDERS = {"asc", "desc"}
 
 
-def _validate_image_url(value: Optional[str]) -> Optional[str]:
-    if value is None:
-        return None
+def _validate_image_url(value: Optional[str]) -> str:
+    if value is None or not value.strip():
+        raise ValueError("Please upload a cover image.")
     cleaned = value.strip()
-    if not cleaned:
-        return None
     if len(cleaned) > 500:
         raise ValueError("The image URL cannot exceed 500 characters.")
     parsed = urlparse(cleaned)
@@ -40,7 +38,7 @@ class BlogBase(BaseModel):
     description: str
     content: str
     category: str
-    image_url: Optional[str] = None
+    image_url: str
 
     @field_validator("title")
     @classmethod
@@ -88,7 +86,7 @@ class BlogBase(BaseModel):
 
     @field_validator("image_url")
     @classmethod
-    def validate_image_url(cls, value: Optional[str]) -> Optional[str]:
+    def validate_image_url(cls, value: Optional[str]) -> str:
         return _validate_image_url(value)
 
 
@@ -103,20 +101,20 @@ class BlogUpdateRequest(BlogBase):
 class BlogAuthorSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id: str
     username: str
 
 
 class BlogResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id: str
     title: str
     description: str
     content: str
     category: str
     image_url: Optional[str] = None
-    created_by: int
+    created_by: str
     created_at: datetime
     updated_at: datetime
     author: Optional[BlogAuthorSummary] = None

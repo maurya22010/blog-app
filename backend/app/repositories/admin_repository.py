@@ -12,7 +12,7 @@ class AdminRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def get_by_id(self, admin_id: int) -> Optional[Admin]:
+    def get_by_id(self, admin_id: str) -> Optional[Admin]:
         stmt = select(Admin).where(Admin.id == admin_id)
         return self.db.scalar(stmt)
 

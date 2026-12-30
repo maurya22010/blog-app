@@ -33,4 +33,20 @@ describe('blogSchema validation', () => {
       );
     }
   });
+
+  it('requires a cover image', () => {
+    const result = blogSchema.safeParse({
+      title: 'Clean React Architecture',
+      description: 'Learn how to structure scalable React apps with TypeScript.',
+      content: '<p>Hello world content.</p>',
+      category: 'Technology',
+      image_url: '',
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.flatten().fieldErrors.image_url?.[0]).toBe(
+        'Please upload a cover image.'
+      );
+    }
+  });
 });

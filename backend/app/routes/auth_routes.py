@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.config.database import get_db
 from app.controllers.auth_controller import AuthController
-from app.core.dependencies import get_current_admin, verify_csrf
+from app.core.dependencies import get_current_admin
 from app.models.admin_model import Admin
 from app.schemas.auth_schema import LoginRequest
 
@@ -22,7 +22,7 @@ def refresh(request: Request, db: Session = Depends(get_db)):
     return controller.refresh(request)
 
 
-@router.post("/logout", dependencies=[Depends(verify_csrf)])
+@router.post("/logout")
 def logout(request: Request, db: Session = Depends(get_db)):
     controller = AuthController(db)
     return controller.logout(request)

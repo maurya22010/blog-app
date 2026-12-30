@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
+from uuid import uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
@@ -18,9 +19,14 @@ class RefreshSession(Base):
         Index("ix_refresh_sessions_admin_expires", "admin_id", "expires_at"),
     )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    admin_id: Mapped[int] = mapped_column(
-        Integer,
+    id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+        default=lambda: str(uuid4()),
+        index=True,
+    )
+    admin_id: Mapped[str] = mapped_column(
+        String(36),
         ForeignKey("admins.id", ondelete="CASCADE"),
         nullable=False,
         index=True,

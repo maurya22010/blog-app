@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  ExternalLink,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -12,9 +13,9 @@ import { useAuthStore } from '../../features/auth/store/auth.store';
 import { useToast } from '../common/ToastContext';
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/blogs', label: 'All Blogs', icon: FileText },
-  { to: '/blogs/new', label: 'Create Blog', icon: PenSquare },
+  { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { to: '/admin/blogs', label: 'Articles', icon: FileText },
+  { to: '/admin/blogs/new', label: 'New Article', icon: PenSquare },
 ];
 
 export function AppLayout() {
@@ -26,7 +27,7 @@ export function AppLayout() {
   const handleLogout = async () => {
     await logout();
     showToast('You have been signed out.', 'info');
-    navigate('/login', { replace: true });
+    navigate('/admin/login', { replace: true });
   };
 
   return (
@@ -46,7 +47,7 @@ export function AppLayout() {
         }`}
       >
         <div className="h-16 flex items-center justify-between px-6 border-b border-slate-200">
-          <Link to="/dashboard" className="flex items-center gap-2.5">
+          <Link to="/admin/dashboard" className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-sm">
               B
             </div>
@@ -67,7 +68,7 @@ export function AppLayout() {
             <NavLink
               key={to}
               to={to}
-              end={to === '/blogs'}
+              end={to === '/admin/blogs'}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
@@ -83,7 +84,14 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-slate-200">
+        <div className="p-4 border-t border-slate-200 space-y-1">
+          <Link
+            to="/blog"
+            className="w-full flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            View live blog
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
@@ -108,7 +116,7 @@ export function AppLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <h1 className="text-sm font-medium text-slate-500 hidden sm:block">
-              Content Management Portal
+              Editorial Workspace
             </h1>
           </div>
 
@@ -130,7 +138,7 @@ export function AppLayout() {
           )}
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
           <Outlet />
         </main>
       </div>

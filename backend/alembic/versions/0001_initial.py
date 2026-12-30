@@ -1,4 +1,4 @@
-"""Initial schema: admins, blogs, refresh_sessions
+"""Initial schema: admins, blogs, refresh_sessions (UUID primary keys)
 
 Revision ID: 0001_initial
 Revises:
@@ -19,7 +19,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         "admins",
-        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("id", sa.String(length=36), nullable=False),
         sa.Column("username", sa.String(length=50), nullable=False),
         sa.Column("email", sa.String(length=255), nullable=False),
         sa.Column("password_hash", sa.String(length=255), nullable=False),
@@ -35,13 +35,13 @@ def upgrade() -> None:
 
     op.create_table(
         "blogs",
-        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("id", sa.String(length=36), nullable=False),
         sa.Column("title", sa.String(length=150), nullable=False),
         sa.Column("description", sa.String(length=300), nullable=False),
         sa.Column("content", sa.Text(), nullable=False),
         sa.Column("category", sa.String(length=60), nullable=False),
         sa.Column("image_url", sa.String(length=500), nullable=True),
-        sa.Column("created_by", sa.Integer(), nullable=False),
+        sa.Column("created_by", sa.String(length=36), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["created_by"], ["admins.id"], ondelete="CASCADE"),
@@ -57,8 +57,8 @@ def upgrade() -> None:
 
     op.create_table(
         "refresh_sessions",
-        sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("admin_id", sa.Integer(), nullable=False),
+        sa.Column("id", sa.String(length=36), nullable=False),
+        sa.Column("admin_id", sa.String(length=36), nullable=False),
         sa.Column("refresh_token_hash", sa.String(length=64), nullable=False),
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("revoked_at", sa.DateTime(timezone=True), nullable=True),

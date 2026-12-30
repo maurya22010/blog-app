@@ -29,6 +29,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Uploaded media
+backend/uploads/
+uploads/
+
 # IDE / OS
 .vscode/
 .idea/

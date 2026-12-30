@@ -43,7 +43,7 @@ export function EditBlogPage() {
     if (!id) return;
     const { blog: updated, message } = await blogService.updateBlog(id, payload);
     showToast(message, 'success');
-    navigate(`/blogs/${updated.id}`, { replace: true });
+    navigate(`/admin/blogs/${updated.id}`, { replace: true });
   };
 
   if (isLoading) {
@@ -54,7 +54,7 @@ export function EditBlogPage() {
     return (
       <div className="space-y-4">
         <Link
-          to="/blogs"
+          to="/admin/blogs"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -72,15 +72,15 @@ export function EditBlogPage() {
     <div className="space-y-6">
       <div>
         <Link
-          to={`/blogs/${blog.id}`}
+          to={`/admin/blogs/${blog.id}`}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-3"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to blog
+          Back to article
         </Link>
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Edit blog</h2>
+        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Edit Article</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Update the content or details of your article below.
+          Refine the content, update the cover image, or change the category.
         </p>
       </div>
 
@@ -94,7 +94,7 @@ export function EditBlogPage() {
         }}
         submitLabel="Save changes"
         onSubmit={handleSubmit}
-        onCancel={() => navigate(`/blogs/${blog.id}`)}
+        onCancel={() => navigate(`/admin/blogs/${blog.id}`)}
       />
     </div>
   );

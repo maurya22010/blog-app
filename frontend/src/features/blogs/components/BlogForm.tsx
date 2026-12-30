@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ImagePlus, Loader2, Trash2, UploadCloud } from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
 import { Button } from '../../../components/common/Button';
 import { FormField } from '../../../components/forms/FormField';
@@ -10,8 +11,12 @@ import { TextInput } from '../../../components/forms/TextInput';
 import { BLOG_CATEGORIES } from '../../../constants';
 import { normalizeApiError } from '../../../services/error-handler';
 import { blogSchema, type BlogFormValues } from '../schemas/blog.schema';
+import { blogService } from '../services/blog.service';
 import type { BlogPayload } from '../types/blog.types';
 import { RichTextEditor } from './RichTextEditor';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 interface BlogFormProps {
   defaultValues?: Partial<BlogFormValues>;
@@ -27,12 +32,17 @@ export function BlogForm({
   onCancel,
 }: BlogFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     register,
     control,
     handleSubmit,
     setError,
+    clearErrors,
+    setValue,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<BlogFormValues>({
@@ -47,6 +57,64 @@ export function BlogForm({
   });
 
   const descriptionValue = watch('description') || '';
+  const imageUrlValue = watch('image_url') || '';
+
+  const handleImageFile = async (file: File) => {
+    clearErrors('image_url');
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setError('image_url', {
+        message: 'Please upload a valid image file (JPG, PNG, WebP, or GIF).',
+      });
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setError('image_url', {
+        message: 'Your image must be 5 MB or smaller.',
+      });
+      return;
+    }
+
+    setIsUploadingImage(true);
+    try {
+      const uploadedUrl = await blogService.uploadImage(file);
+      setValue('image_url', uploadedUrl, { shouldValidate: true, shouldDirty: true });
+    } catch (err) {
+      const normalized = normalizeApiError(err);
+      setError('image_url', { message: normalized.message });
+    } finally {
+      setIsUploadingImage(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      void handleImageFile(file);
+    }
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    if (isSubmitting || isUploadingImage) return;
+    const file = event.dataTransfer.files?.[0];
+    if (file) {
+      void handleImageFile(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setValue('image_url', '', { shouldValidate: true, shouldDirty: true });
+    clearErrors('image_url');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   const handleFormSubmit = async (values: BlogFormValues) => {
     setFormError(null);
@@ -83,109 +151,213 @@ export function BlogForm({
     <form
       onSubmit={handleSubmit(handleFormSubmit)}
       noValidate
-      className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6"
+      className="w-full space-y-6"
     >
       {formError && <Alert variant="error" message={formError} />}
 
-      <FormField
-        id="title"
-        label="Blog title"
-        required
-        error={errors.title?.message}
-        helperText="Choose a clear title between 5 and 150 characters."
-      >
-        <TextInput
-          id="title"
-          placeholder="e.g., How to Build a Clean React Architecture"
-          hasError={Boolean(errors.title)}
-          disabled={isSubmitting}
-          {...register('title')}
-        />
-      </FormField>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField
-          id="category"
-          label="Category"
-          required
-          error={errors.category?.message}
-        >
-          <SelectInput
-            id="category"
-            hasError={Boolean(errors.category)}
-            disabled={isSubmitting}
-            {...register('category')}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Main Content Column */}
+        <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+          <FormField
+            id="title"
+            label="Blog title"
+            required
+            error={errors.title?.message}
+            helperText="Choose a clear title between 5 and 150 characters."
           >
-            <option value="">Choose a category...</option>
-            {BLOG_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </SelectInput>
-        </FormField>
-
-        <FormField
-          id="image_url"
-          label="Cover image URL"
-          error={errors.image_url?.message}
-          helperText="Optional. Paste a link starting with https://"
-        >
-          <TextInput
-            id="image_url"
-            type="url"
-            placeholder="https://example.com/cover.jpg"
-            hasError={Boolean(errors.image_url)}
-            disabled={isSubmitting}
-            {...register('image_url')}
-          />
-        </FormField>
-      </div>
-
-      <FormField
-        id="description"
-        label="Short description"
-        required
-        error={errors.description?.message}
-        helperText={`${descriptionValue.length}/300 characters`}
-      >
-        <TextArea
-          id="description"
-          rows={3}
-          placeholder="Write a brief summary of what readers will learn..."
-          hasError={Boolean(errors.description)}
-          disabled={isSubmitting}
-          {...register('description')}
-        />
-      </FormField>
-
-      <FormField
-        id="content"
-        label="Article content"
-        required
-        error={errors.content?.message}
-      >
-        <Controller
-          name="content"
-          control={control}
-          render={({ field }) => (
-            <RichTextEditor
-              value={field.value}
-              onChange={field.onChange}
-              hasError={Boolean(errors.content)}
+            <TextInput
+              id="title"
+              placeholder="e.g., How to Build a Clean React Architecture"
+              hasError={Boolean(errors.title)}
               disabled={isSubmitting}
+              {...register('title')}
             />
-          )}
-        />
-      </FormField>
+          </FormField>
 
-      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-200">
-        <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>
-          Cancel
-        </Button>
-        <Button type="submit" isLoading={isSubmitting}>
-          {isSubmitting ? 'Saving...' : submitLabel}
-        </Button>
+          <FormField
+            id="description"
+            label="Short description"
+            required
+            error={errors.description?.message}
+            helperText={`${descriptionValue.length}/300 characters`}
+          >
+            <TextArea
+              id="description"
+              rows={3}
+              placeholder="Write a brief summary of what readers will learn..."
+              hasError={Boolean(errors.description)}
+              disabled={isSubmitting}
+              {...register('description')}
+            />
+          </FormField>
+
+          <FormField
+            id="content"
+            label="Article content"
+            required
+            error={errors.content?.message}
+          >
+            <Controller
+              name="content"
+              control={control}
+              render={({ field }) => (
+                <RichTextEditor
+                  value={field.value}
+                  onChange={field.onChange}
+                  hasError={Boolean(errors.content)}
+                  disabled={isSubmitting}
+                />
+              )}
+            />
+          </FormField>
+        </div>
+
+        {/* Right Sidebar Column */}
+        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+          {/* Category Card */}
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-slate-900">Publishing details</h3>
+            <FormField
+              id="category"
+              label="Category"
+              required
+              error={errors.category?.message}
+            >
+              <SelectInput
+                id="category"
+                hasError={Boolean(errors.category)}
+                disabled={isSubmitting}
+                {...register('category')}
+              >
+                <option value="">Choose a category...</option>
+                {BLOG_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </SelectInput>
+            </FormField>
+          </div>
+
+          {/* Cover Image Card */}
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-slate-900">Media</h3>
+            <FormField
+              id="image_upload"
+              label="Cover image"
+              required
+              error={errors.image_url?.message}
+              helperText="Required. JPG, PNG, WebP, or GIF (max 5 MB)."
+            >
+              <input
+                ref={fileInputRef}
+                id="image_upload"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={handleFileChange}
+                disabled={isSubmitting || isUploadingImage}
+                className="sr-only"
+              />
+
+              {imageUrlValue ? (
+                <div className="rounded-lg border border-slate-200 overflow-hidden bg-slate-100">
+                  <div className="aspect-video w-full bg-slate-900/5 overflow-hidden">
+                    <img
+                      src={imageUrlValue}
+                      alt="Uploaded blog cover preview"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="px-3 py-2.5 flex items-center justify-between gap-2 bg-white border-t border-slate-200">
+                    <button
+                      type="button"
+                      disabled={isSubmitting || isUploadingImage}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 hover:text-brand-700 disabled:opacity-50"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Replace image
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSubmitting || isUploadingImage}
+                      onClick={handleRemoveImage}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  onClick={() => {
+                    if (!isSubmitting && !isUploadingImage) {
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && !isSubmitting && !isUploadingImage) {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  className={`aspect-video flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-6 text-center cursor-pointer transition-colors ${
+                    errors.image_url
+                      ? 'border-red-400 bg-red-50/40'
+                      : isDragging
+                        ? 'border-brand-500 bg-brand-50'
+                        : 'border-slate-300 bg-slate-50 hover:border-brand-400 hover:bg-brand-50/40'
+                  } ${isSubmitting || isUploadingImage ? 'opacity-60 cursor-not-allowed' : ''}`}
+                >
+                  {isUploadingImage ? (
+                    <>
+                      <Loader2 className="h-6 w-6 animate-spin text-brand-600 mb-2" aria-hidden="true" />
+                      <p className="text-sm font-medium text-slate-700">Uploading image...</p>
+                    </>
+                  ) : (
+                    <>
+                      <UploadCloud className="h-7 w-7 text-slate-400 mb-2" aria-hidden="true" />
+                      <p className="text-sm font-medium text-slate-700">
+                        Click to upload or drag &amp; drop
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Recommended: 16:9 ratio (1200 × 675)
+                      </p>
+                    </>
+                  )}
+                </div>
+              )}
+            </FormField>
+          </div>
+
+          {/* Actions Card */}
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex items-center justify-end gap-3">
+            <Button
+              variant="secondary"
+              onClick={onCancel}
+              disabled={isSubmitting || isUploadingImage}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              isLoading={isSubmitting}
+              disabled={isUploadingImage}
+              className="flex-1 sm:flex-initial"
+            >
+              {isSubmitting ? 'Saving...' : submitLabel}
+            </Button>
+          </div>
+        </div>
       </div>
     </form>
   );

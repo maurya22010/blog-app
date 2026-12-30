@@ -17,8 +17,8 @@ class AuthController:
         self.service = AuthService(db)
 
     def login(self, payload: LoginRequest) -> JSONResponse:
-        admin, access_token, refresh_token, csrf_token = (
-            self.service.authenticate_admin(payload.email, payload.password)
+        admin, access_token, refresh_token = self.service.authenticate_admin(
+            payload.email, payload.password
         )
         admin_data = AdminResponse.model_validate(admin).model_dump(mode="json")
         response = success_response(
@@ -26,13 +26,13 @@ class AuthController:
             data={"admin": admin_data},
             status_code=status.HTTP_200_OK,
         )
-        set_auth_cookies(response, access_token, refresh_token, csrf_token)
+        set_auth_cookies(response, access_token, refresh_token)
         return response
 
     def refresh(self, request: Request) -> JSONResponse:
         refresh_token = request.cookies.get(settings.refresh_cookie_name)
-        admin, access_token, new_refresh_token, csrf_token = (
-            self.service.refresh_tokens(refresh_token)
+        admin, access_token, new_refresh_token = self.service.refresh_tokens(
+            refresh_token
         )
         admin_data = AdminResponse.model_validate(admin).model_dump(mode="json")
         response = success_response(
@@ -40,7 +40,7 @@ class AuthController:
             data={"admin": admin_data},
             status_code=status.HTTP_200_OK,
         )
-        set_auth_cookies(response, access_token, new_refresh_token, csrf_token)
+        set_auth_cookies(response, access_token, new_refresh_token)
         return response
 
     def logout(self, request: Request) -> JSONResponse:

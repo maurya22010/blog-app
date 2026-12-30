@@ -1,5 +1,4 @@
 import hashlib
-import secrets
 from typing import Set
 
 import bcrypt
@@ -58,11 +57,6 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 def hash_token(token: str) -> str:
     """Compute a SHA-256 hex digest for storing refresh tokens safely."""
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
-
-
-def generate_csrf_token() -> str:
-    """Generate a cryptographically secure CSRF token."""
-    return secrets.token_urlsafe(32)
 
 
 def sanitize_html(content: str) -> str:

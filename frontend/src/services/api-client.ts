@@ -1,6 +1,5 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { API_BASE_URL, CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '../constants';
-import { getCookie } from '../utils/cookies';
+import { API_BASE_URL } from '../constants';
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -46,17 +45,6 @@ function processQueue(error: unknown | null): void {
   });
   pendingQueue = [];
 }
-
-apiClient.interceptors.request.use((config) => {
-  const method = (config.method || 'get').toUpperCase();
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-    const csrfToken = getCookie(CSRF_COOKIE_NAME);
-    if (csrfToken) {
-      config.headers.set(CSRF_HEADER_NAME, csrfToken);
-    }
-  }
-  return config;
-});
 
 apiClient.interceptors.response.use(
   (response) => response,

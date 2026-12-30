@@ -30,9 +30,9 @@ export const blogSchema = z.object({
   image_url: z
     .string()
     .trim()
+    .min(1, 'Please upload a cover image.')
     .refine(
       (value) => {
-        if (!value) return true;
         try {
           const parsed = new URL(value);
           return parsed.protocol === 'http:' || parsed.protocol === 'https:';
@@ -41,9 +41,7 @@ export const blogSchema = z.object({
         }
       },
       'Please enter a valid image URL starting with http:// or https://.'
-    )
-    .optional()
-    .default(''),
+    ),
 });
 
 export type BlogFormValues = z.infer<typeof blogSchema>;

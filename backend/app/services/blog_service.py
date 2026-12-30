@@ -71,7 +71,7 @@ class BlogService:
             total_pages=total_pages,
         )
 
-    def get_blog_by_id(self, blog_id: int) -> Blog:
+    def get_blog_by_id(self, blog_id: str) -> Blog:
         blog = self.blog_repo.get_by_id(blog_id)
         if not blog:
             raise NotFoundException(
@@ -105,7 +105,7 @@ class BlogService:
             created_by=admin.id,
         )
 
-    def update_blog(self, blog_id: int, payload: BlogUpdateRequest) -> Blog:
+    def update_blog(self, blog_id: str, payload: BlogUpdateRequest) -> Blog:
         blog = self.get_blog_by_id(blog_id)
 
         existing = self.blog_repo.get_by_title(payload.title, exclude_id=blog_id)
@@ -133,6 +133,6 @@ class BlogService:
             image_url=payload.image_url,
         )
 
-    def delete_blog(self, blog_id: int) -> None:
+    def delete_blog(self, blog_id: str) -> None:
         blog = self.get_blog_by_id(blog_id)
         self.blog_repo.delete(blog)

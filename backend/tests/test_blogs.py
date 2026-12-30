@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from app.config.settings import settings
 
 
@@ -22,6 +24,9 @@ def test_create_blog_success(auth_client):
     assert body["success"] is True
     assert body["data"]["title"] == SAMPLE_BLOG["title"]
     assert body["data"]["category"] == "Technology"
+    # Confirm IDs are valid UUIDv4 strings
+    assert UUID(body["data"]["id"]).version == 4
+    assert UUID(body["data"]["created_by"]).version == 4
 
 
 def test_create_blog_sanitizes_xss(auth_client):
@@ -53,6 +58,7 @@ def test_create_blog_validation_errors(auth_client):
             "description": "",
             "content": "<p>   </p>",
             "category": "",
+            "image_url": "",
         },
     )
     assert res.status_code == 422
@@ -61,6 +67,7 @@ def test_create_blog_validation_errors(auth_client):
     assert "description" in errors
     assert "content" in errors
     assert "category" in errors
+    assert "image_url" in errors
 
 
 def test_update_blog(auth_client):
@@ -132,3 +139,29 @@ def test_pagination_search_and_category_filter(auth_client):
     cat_data = cat_res.json()["data"]
     assert cat_data["total"] == 1
     assert cat_data["items"][0]["title"] == "Design Systems 101"
+
+
+def test_upload_blog_image(auth_client):
+    png_bytes = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+        b"\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00"
+        b"\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+    res = auth_client.post(
+        f"{settings.api_prefix}/blogs/upload-image",
+        files={"file": ("cover.png", png_bytes, "image/png")},
+    )
+    assert res.status_code == 201
+    body = res.json()
+    assert body["success"] is True
+    assert "/uploads/" in body["data"]["image_url"]
+    assert body["data"]["image_url"].endswith(".png")
+
+
+def test_upload_blog_image_rejects_invalid_type(auth_client):
+    res = auth_client.post(
+        f"{settings.api_prefix}/blogs/upload-image",
+        files={"file": ("notes.txt", b"hello", "text/plain")},
+    )
+    assert res.status_code == 400
+    assert "valid image file" in res.json()["message"].lower()

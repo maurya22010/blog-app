@@ -12,31 +12,31 @@ export function CreateBlogPage() {
   const handleSubmit = async (payload: BlogPayload) => {
     const { blog, message } = await blogService.createBlog(payload);
     showToast(message, 'success');
-    navigate(`/blogs/${blog.id}`, { replace: true });
+    navigate(`/admin/blogs/${blog.id}`, { replace: true });
   };
 
   return (
     <div className="space-y-6">
       <div>
         <Link
-          to="/blogs"
+          to="/admin/blogs"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-3"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to blogs
+          Back to articles
         </Link>
         <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-          Create a new blog
+          New Article
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Write your article using the editor below and save when you are ready.
+          Add a cover image, pick a category, and write your story below.
         </p>
       </div>
 
       <BlogForm
-        submitLabel="Publish blog"
+        submitLabel="Publish article"
         onSubmit={handleSubmit}
-        onCancel={() => navigate('/blogs')}
+        onCancel={() => navigate('/admin/blogs')}
       />
     </div>
   );

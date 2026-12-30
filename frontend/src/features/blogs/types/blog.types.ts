@@ -1,16 +1,16 @@
 export interface BlogAuthorSummary {
-  id: number;
+  id: string;
   username: string;
 }
 
 export interface Blog {
-  id: number;
+  id: string;
   title: string;
   description: string;
   content: string;
   category: string;
   image_url: string | null;
-  created_by: number;
+  created_by: string;
   created_at: string;
   updated_at: string;
   author?: BlogAuthorSummary | null;

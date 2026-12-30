@@ -46,7 +46,7 @@
   @apply bg-transparent text-inherit p-0;
 }
 .ProseMirror {
-  @apply min-h-[260px] outline-none p-4;
+  @apply min-h-[260px] max-h-[420px] overflow-y-auto outline-none p-4;
 }
 .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);

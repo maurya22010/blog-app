@@ -99,13 +99,13 @@ export function BlogListPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">All Blogs</h2>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Articles</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Browse, search, filter, and manage your published blog articles.
+            Search, filter, edit, and organize every article on your site.
           </p>
         </div>
-        <Link to="/blogs/new">
-          <Button leftIcon={<Plus className="h-4 w-4" />}>Create Blog</Button>
+        <Link to="/admin/blogs/new">
+          <Button leftIcon={<Plus className="h-4 w-4" />}>New Article</Button>
         </Link>
       </div>
 
@@ -184,11 +184,11 @@ export function BlogListPage() {
         <Spinner label="Loading blogs..." />
       ) : blogs.length === 0 ? (
         <EmptyState
-          title="No blogs found"
+          title="No articles found"
           description={
             search || category !== 'All'
-              ? 'Try adjusting your search or category filter to find what you need.'
-              : 'You have not created any blog posts yet.'
+              ? 'No articles match your current search or category filter.'
+              : 'Your library is empty. Start by publishing your first article.'
           }
           action={
             search || category !== 'All' ? (
@@ -204,8 +204,8 @@ export function BlogListPage() {
                 Clear filters
               </Button>
             ) : (
-              <Link to="/blogs/new">
-                <Button leftIcon={<Plus className="h-4 w-4" />}>Create Blog</Button>
+              <Link to="/admin/blogs/new">
+                <Button leftIcon={<Plus className="h-4 w-4" />}>New Article</Button>
               </Link>
             )
           }
@@ -235,7 +235,7 @@ export function BlogListPage() {
                   <tr key={blog.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-6 py-4 max-w-md">
                       <Link
-                        to={`/blogs/${blog.id}`}
+                        to={`/admin/blogs/${blog.id}`}
                         className="font-semibold text-slate-900 hover:text-brand-700 line-clamp-1"
                       >
                         {blog.title}
@@ -255,14 +255,14 @@ export function BlogListPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-right">
                       <div className="inline-flex items-center gap-1">
                         <Link
-                          to={`/blogs/${blog.id}`}
+                          to={`/admin/blogs/${blog.id}`}
                           aria-label={`View ${blog.title}`}
                           className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                         >
                           <Eye className="h-4 w-4" />
                         </Link>
                         <Link
-                          to={`/blogs/${blog.id}/edit`}
+                          to={`/admin/blogs/${blog.id}/edit`}
                           aria-label={`Edit ${blog.title}`}
                           className="rounded-lg p-2 text-slate-500 hover:bg-brand-50 hover:text-brand-700"
                         >

@@ -12,7 +12,7 @@ class BlogRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def get_by_id(self, blog_id: int) -> Optional[Blog]:
+    def get_by_id(self, blog_id: str) -> Optional[Blog]:
         stmt = (
             select(Blog)
             .options(joinedload(Blog.author))
@@ -20,7 +20,7 @@ class BlogRepository:
         )
         return self.db.scalar(stmt)
 
-    def get_by_title(self, title: str, exclude_id: Optional[int] = None) -> Optional[Blog]:
+    def get_by_title(self, title: str, exclude_id: Optional[str] = None) -> Optional[Blog]:
         stmt = select(Blog).where(func.lower(Blog.title) == title.strip().lower())
         if exclude_id is not None:
             stmt = stmt.where(Blog.id != exclude_id)
@@ -75,7 +75,7 @@ class BlogRepository:
         content: str,
         category: str,
         image_url: Optional[str],
-        created_by: int,
+        created_by: str,
     ) -> Blog:
         blog = Blog(
             title=title,

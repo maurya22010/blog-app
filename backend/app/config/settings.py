@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api"
 
     # Database
-    database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/blog_management"
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/blog_management"
 
     # JWT
     jwt_secret_key: str = "dev-only-change-me-access-secret-key-min-32-chars"
@@ -31,14 +31,13 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     refresh_token_expire_hours: int = 24
 
-    # Cookies & CSRF
+    # Cookies
+    cookie_httponly: bool = True
     cookie_secure: bool = False
     cookie_samesite: str = "lax"
     cookie_domain: Optional[str] = None
     access_cookie_name: str = "access_token"
     refresh_cookie_name: str = "refresh_token"
-    csrf_cookie_name: str = "csrf_token"
-    csrf_header_name: str = "X-CSRF-Token"
 
     # CORS
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

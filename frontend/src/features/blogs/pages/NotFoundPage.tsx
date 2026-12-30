@@ -10,8 +10,8 @@ export function NotFoundPage() {
       <p className="mt-2 text-sm text-slate-600 max-w-sm">
         Sorry, we couldn&apos;t find the page you were looking for. It may have been moved or removed.
       </p>
-      <Link to="/dashboard" className="mt-6">
-        <Button leftIcon={<Home className="h-4 w-4" />}>Go to Dashboard</Button>
+      <Link to="/blog" className="mt-6">
+        <Button leftIcon={<Home className="h-4 w-4" />}>Back to Articles</Button>
       </Link>
     </div>
   );

@@ -43,7 +43,7 @@ class BlogController:
             status_code=status.HTTP_200_OK,
         )
 
-    def get_blog(self, blog_id: int) -> JSONResponse:
+    def get_blog(self, blog_id: str) -> JSONResponse:
         blog = self.service.get_blog_by_id(blog_id)
         data = BlogResponse.model_validate(blog).model_dump(mode="json")
         return success_response(
@@ -61,7 +61,7 @@ class BlogController:
             status_code=status.HTTP_201_CREATED,
         )
 
-    def update_blog(self, blog_id: int, payload: BlogUpdateRequest) -> JSONResponse:
+    def update_blog(self, blog_id: str, payload: BlogUpdateRequest) -> JSONResponse:
         blog = self.service.update_blog(blog_id, payload)
         data = BlogResponse.model_validate(blog).model_dump(mode="json")
         return success_response(
@@ -70,7 +70,7 @@ class BlogController:
             status_code=status.HTTP_200_OK,
         )
 
-    def delete_blog(self, blog_id: int) -> JSONResponse:
+    def delete_blog(self, blog_id: str) -> JSONResponse:
         self.service.delete_blog(blog_id)
         return success_response(
             message="Your blog has been deleted.",

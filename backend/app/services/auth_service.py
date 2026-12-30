@@ -8,7 +8,7 @@ from app.core.jwt_handler import (
     create_refresh_token,
     decode_refresh_token,
 )
-from app.core.security import generate_csrf_token, hash_token, verify_password
+from app.core.security import hash_token, verify_password
 from app.models.admin_model import Admin
 from app.repositories.admin_repository import AdminRepository
 from app.repositories.session_repository import SessionRepository
@@ -24,8 +24,8 @@ class AuthService:
 
     def authenticate_admin(
         self, email: str, password: str
-    ) -> Tuple[Admin, str, str, str]:
-        """Verify admin credentials and issue access, refresh, and CSRF tokens."""
+    ) -> Tuple[Admin, str, str]:
+        """Verify admin credentials and issue access and refresh tokens."""
         admin = self.admin_repo.get_by_email(email)
         if not admin or not admin.is_active:
             raise UnauthorizedException(
@@ -39,18 +39,17 @@ class AuthService:
 
         access_token, _ = create_access_token(admin_id=admin.id, email=admin.email)
         refresh_token, refresh_expires_at = create_refresh_token(admin_id=admin.id)
-        csrf_token = generate_csrf_token()
 
         self.session_repo.create(
             admin_id=admin.id,
             refresh_token_hash=hash_token(refresh_token),
             expires_at=refresh_expires_at,
         )
-        return admin, access_token, refresh_token, csrf_token
+        return admin, access_token, refresh_token
 
     def refresh_tokens(
         self, refresh_token: Optional[str]
-    ) -> Tuple[Admin, str, str, str]:
+    ) -> Tuple[Admin, str, str]:
         """Validate the refresh token & session, rotate it, and issue new tokens."""
         if not refresh_token:
             raise UnauthorizedException(
@@ -58,12 +57,11 @@ class AuthService:
             )
 
         payload = decode_refresh_token(refresh_token)
-        try:
-            admin_id = int(payload["sub"])
-        except (ValueError, TypeError) as exc:
+        admin_id = str(payload.get("sub", "")).strip()
+        if not admin_id:
             raise UnauthorizedException(
                 "Your session has expired. Please sign in again."
-            ) from exc
+            )
 
         token_hash = hash_token(refresh_token)
         existing_session = self.session_repo.get_by_token_hash(token_hash)
@@ -97,14 +95,13 @@ class AuthService:
         self.session_repo.revoke(existing_session)
         new_access_token, _ = create_access_token(admin_id=admin.id, email=admin.email)
         new_refresh_token, new_refresh_expires_at = create_refresh_token(admin_id=admin.id)
-        new_csrf_token = generate_csrf_token()
 
         self.session_repo.create(
             admin_id=admin.id,
             refresh_token_hash=hash_token(new_refresh_token),
             expires_at=new_refresh_expires_at,
         )
-        return admin, new_access_token, new_refresh_token, new_csrf_token
+        return admin, new_access_token, new_refresh_token
 
     def logout(self, refresh_token: Optional[str]) -> None:
         """Revoke the active refresh session if present."""

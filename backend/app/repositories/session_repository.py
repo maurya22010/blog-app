@@ -15,7 +15,7 @@ class SessionRepository:
 
     def create(
         self,
-        admin_id: int,
+        admin_id: str,
         refresh_token_hash: str,
         expires_at: datetime,
     ) -> RefreshSession:
@@ -41,7 +41,7 @@ class SessionRepository:
         self.db.refresh(session)
         return session
 
-    def revoke_all_for_admin(self, admin_id: int) -> None:
+    def revoke_all_for_admin(self, admin_id: str) -> None:
         stmt = (
             update(RefreshSession)
             .where(

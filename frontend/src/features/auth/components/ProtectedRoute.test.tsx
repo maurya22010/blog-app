@@ -33,11 +33,11 @@ describe('ProtectedRoute', () => {
     });
 
     render(
-      <MemoryRouter initialEntries={['/dashboard']}>
+      <MemoryRouter initialEntries={['/admin/dashboard']}>
         <Routes>
-          <Route path="/login" element={<div>Login Page</div>} />
+          <Route path="/admin/login" element={<div>Login Page</div>} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<div>Dashboard Content</div>} />
+            <Route path="/admin/dashboard" element={<div>Dashboard Content</div>} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -49,7 +49,7 @@ describe('ProtectedRoute', () => {
   it('renders protected route when authenticated', () => {
     useAuthStore.setState({
       admin: {
-        id: 1,
+        id: '11111111-1111-4111-8111-111111111111',
         username: 'admin',
         email: 'admin@example.com',
         is_active: true,
@@ -60,11 +60,11 @@ describe('ProtectedRoute', () => {
     });
 
     render(
-      <MemoryRouter initialEntries={['/dashboard']}>
+      <MemoryRouter initialEntries={['/admin/dashboard']}>
         <Routes>
-          <Route path="/login" element={<div>Login Page</div>} />
+          <Route path="/admin/login" element={<div>Login Page</div>} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<div>Dashboard Content</div>} />
+            <Route path="/admin/dashboard" element={<div>Dashboard Content</div>} />
           </Route>
         </Routes>
       </MemoryRouter>
