@@ -148,7 +148,7 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Main Content Column */}
-        <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 lg:p-8 space-y-6">
           <FormField
             id="title"
             label="Blog title"
@@ -199,9 +199,9 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
         </div>
 
         {/* Right Sidebar Column */}
-        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
           {/* Category Card */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
             <h3 className="text-sm font-semibold text-slate-900">Publishing details</h3>
             <FormField id="category" label="Category" required error={errors.category?.message}>
               <SelectInput
@@ -221,7 +221,7 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
           </div>
 
           {/* Cover Image Card */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
             <h3 className="text-sm font-semibold text-slate-900">Media</h3>
             <FormField
               id="image_upload"
@@ -328,11 +328,12 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
           </div>
 
           {/* Actions Card */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex items-center justify-end gap-3">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
             <Button
               variant="secondary"
               onClick={onCancel}
               disabled={isSubmitting || isUploadingImage}
+              className="w-full sm:w-auto"
             >
               Cancel
             </Button>
@@ -340,7 +341,7 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
               type="submit"
               isLoading={isSubmitting}
               disabled={isUploadingImage}
-              className="flex-1 sm:flex-initial"
+              className="w-full sm:w-auto"
             >
               {isSubmitting ? 'Saving...' : submitLabel}
             </Button>

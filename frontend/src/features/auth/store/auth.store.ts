@@ -14,6 +14,8 @@ interface AuthState {
   clearSessionMessage: () => void;
 }
 
+let authInitPromise: Promise<void> | null = null;
+
 /**
  * Global authentication store.
  * Stores ONLY non-sensitive admin profile and auth status — never JWT tokens.
@@ -47,21 +49,31 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   initializeAuth: async () => {
-    set({ isLoading: true });
-    try {
-      const admin = await authService.getCurrentAdmin();
-      set({
-        admin,
-        isAuthenticated: true,
-        isLoading: false,
-      });
-    } catch {
-      set({
-        admin: null,
-        isAuthenticated: false,
-        isLoading: false,
-      });
+    if (authInitPromise) {
+      return authInitPromise;
     }
+
+    set({ isLoading: true });
+    authInitPromise = (async () => {
+      try {
+        const admin = await authService.getCurrentAdmin();
+        set({
+          admin,
+          isAuthenticated: true,
+          isLoading: false,
+        });
+      } catch {
+        set({
+          admin: null,
+          isAuthenticated: false,
+          isLoading: false,
+        });
+      } finally {
+        authInitPromise = null;
+      }
+    })();
+
+    return authInitPromise;
   },
 
   clearAuthWithMessage: (message: string) => {

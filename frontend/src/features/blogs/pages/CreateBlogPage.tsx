@@ -12,7 +12,7 @@ export function CreateBlogPage() {
   const handleSubmit = async (payload: BlogPayload) => {
     const { blog, message } = await blogService.createBlog(payload);
     showToast(message, 'success');
-    navigate(`/admin/blogs/${blog.id}`, { replace: true });
+    navigate(`/admin/blogs/${blog.id}`, { replace: true, state: { blog } });
   };
 
   return (

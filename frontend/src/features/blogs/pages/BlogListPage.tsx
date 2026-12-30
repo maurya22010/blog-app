@@ -32,43 +32,59 @@ export function BlogListPage() {
   const [blogToDelete, setBlogToDelete] = useState<Blog | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Debounce search input
+  // Debounce search input and skip redundant updates
   useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === search) return;
     const timer = window.setTimeout(() => {
-      setSearch(searchInput);
+      setSearch(trimmed);
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
-  const fetchBlogs = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    const [sort, order] = sortKey.split(':') as [
-      'created_at' | 'updated_at' | 'title',
-      'asc' | 'desc',
-    ];
-    try {
-      const result = await blogService.listBlogs({
-        page,
-        limit,
-        search,
-        category,
-        sort,
-        order,
-      });
-      setBlogs(result.items);
-      setTotal(result.total);
-      setTotalPages(result.total_pages);
-    } catch (err) {
-      setError(normalizeApiError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [page, limit, search, category, sortKey]);
+  const fetchBlogs = useCallback(
+    async (signal?: AbortSignal) => {
+      setIsLoading(true);
+      setError(null);
+      const [sort, order] = sortKey.split(':') as [
+        'created_at' | 'updated_at' | 'title',
+        'asc' | 'desc',
+      ];
+      try {
+        const result = await blogService.listBlogs(
+          {
+            page,
+            limit,
+            search,
+            category,
+            sort,
+            order,
+          },
+          signal
+        );
+        if (signal?.aborted) return;
+        setBlogs(result.items);
+        setTotal(result.total);
+        setTotalPages(result.total_pages);
+      } catch (err) {
+        if (signal?.aborted) return;
+        setError(normalizeApiError(err).message);
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [page, limit, search, category, sortKey]
+  );
 
   useEffect(() => {
-    void fetchBlogs();
+    const controller = new AbortController();
+    void fetchBlogs(controller.signal);
+    return () => {
+      controller.abort();
+    };
   }, [fetchBlogs]);
 
   const handleConfirmDelete = async () => {
@@ -99,14 +115,16 @@ export function BlogListPage() {
             Search, filter, edit, and organize every article on your site.
           </p>
         </div>
-        <Link to="/admin/blogs/new">
-          <Button leftIcon={<Plus className="h-4 w-4" />}>New Article</Button>
+        <Link to="/admin/blogs/new" className="w-full sm:w-auto">
+          <Button leftIcon={<Plus className="h-4 w-4" />} className="w-full sm:w-auto">
+            New Article
+          </Button>
         </Link>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div className="md:col-span-5 relative">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <div className="sm:col-span-2 lg:col-span-5 relative">
           <Search
             className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
@@ -120,7 +138,7 @@ export function BlogListPage() {
           />
         </div>
 
-        <div className="md:col-span-3">
+        <div className="lg:col-span-3">
           <SelectInput
             value={category}
             onChange={(e) => {
@@ -138,7 +156,7 @@ export function BlogListPage() {
           </SelectInput>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <SelectInput
             value={sortKey}
             onChange={(e) => {
@@ -155,7 +173,7 @@ export function BlogListPage() {
           </SelectInput>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <SelectInput
             value={limit}
             onChange={(e) => {
@@ -207,7 +225,62 @@ export function BlogListPage() {
         />
       ) : (
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="divide-y divide-slate-200 md:hidden">
+            {blogs.map((blog) => (
+              <div key={blog.id} className="p-4 space-y-3">
+                <div className="space-y-1">
+                  <Link
+                    to={`/admin/blogs/${blog.id}`}
+                    state={{ blog }}
+                    className="font-semibold text-slate-900 hover:text-brand-700 line-clamp-2"
+                  >
+                    {blog.title}
+                  </Link>
+                  <p className="text-sm text-slate-500 line-clamp-2">{blog.description}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
+                      {blog.category}
+                    </span>
+                    <span className="text-xs text-slate-500">{formatDate(blog.created_at)}</span>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1">
+                    <Link
+                      to={`/admin/blogs/${blog.id}`}
+                      state={{ blog }}
+                      aria-label={`View ${blog.title}`}
+                      className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      to={`/admin/blogs/${blog.id}/edit`}
+                      state={{ blog }}
+                      aria-label={`Edit ${blog.title}`}
+                      className="rounded-lg p-2 text-slate-500 hover:bg-brand-50 hover:text-brand-700"
+                    >
+                      <Edit3 className="h-4 w-4" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setBlogToDelete(blog)}
+                      aria-label={`Delete ${blog.title}`}
+                      className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200">
               <thead className="bg-slate-50">
                 <tr>
@@ -231,6 +304,7 @@ export function BlogListPage() {
                     <td className="px-6 py-4 max-w-md">
                       <Link
                         to={`/admin/blogs/${blog.id}`}
+                        state={{ blog }}
                         className="font-semibold text-slate-900 hover:text-brand-700 line-clamp-1"
                       >
                         {blog.title}
@@ -251,6 +325,7 @@ export function BlogListPage() {
                       <div className="inline-flex items-center gap-1">
                         <Link
                           to={`/admin/blogs/${blog.id}`}
+                          state={{ blog }}
                           aria-label={`View ${blog.title}`}
                           className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                         >
@@ -258,6 +333,7 @@ export function BlogListPage() {
                         </Link>
                         <Link
                           to={`/admin/blogs/${blog.id}/edit`}
+                          state={{ blog }}
                           aria-label={`Edit ${blog.title}`}
                           className="rounded-lg p-2 text-slate-500 hover:bg-brand-50 hover:text-brand-700"
                         >
@@ -280,13 +356,13 @@ export function BlogListPage() {
           </div>
 
           {/* Pagination */}
-          <div className="px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
-            <p className="text-sm text-slate-600">
+          <div className="px-4 sm:px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
+            <p className="text-sm text-slate-600 text-center sm:text-left">
               Showing <span className="font-medium text-slate-900">{blogs.length}</span> of{' '}
               <span className="font-medium text-slate-900">{total}</span> blogs (Page {page} of{' '}
               {totalPages})
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between sm:justify-end gap-2">
               <Button
                 variant="secondary"
                 size="sm"

@@ -31,7 +31,7 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-xl bg-white p-5 sm:p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
@@ -55,11 +55,21 @@ export function ConfirmDialog({
           </button>
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-3">
-          <Button variant="secondary" onClick={onCancel} disabled={isLoading}>
+        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
+          <Button
+            variant="secondary"
+            onClick={onCancel}
+            disabled={isLoading}
+            className="w-full sm:w-auto"
+          >
             {cancelLabel}
           </Button>
-          <Button variant="danger" onClick={onConfirm} isLoading={isLoading}>
+          <Button
+            variant="danger"
+            onClick={onConfirm}
+            isLoading={isLoading}
+            className="w-full sm:w-auto"
+          >
             {confirmLabel}
           </Button>
         </div>

@@ -19,31 +19,34 @@ export function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const loadDashboard = async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const result = await blogService.listBlogs({
-          page: 1,
-          limit: 5,
-          sort: 'created_at',
-          order: 'desc',
-        });
-        if (!active) return;
+        const result = await blogService.listBlogs(
+          {
+            page: 1,
+            limit: 5,
+            sort: 'created_at',
+            order: 'desc',
+          },
+          controller.signal
+        );
+        if (controller.signal.aborted) return;
         setTotalBlogs(result.total);
         setRecentBlogs(result.items);
       } catch (err) {
-        if (!active) return;
+        if (controller.signal.aborted) return;
         setError(normalizeApiError(err).message);
       } finally {
-        if (active) setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
 
     void loadDashboard();
     return () => {
-      active = false;
+      controller.abort();
     };
   }, []);
 
@@ -62,19 +65,21 @@ export function DashboardPage() {
             Track your published articles and jump straight into writing.
           </p>
         </div>
-        <Link to="/admin/blogs/new">
-          <Button leftIcon={<Plus className="h-4 w-4" />}>New Article</Button>
+        <Link to="/admin/blogs/new" className="w-full sm:w-auto">
+          <Button leftIcon={<Plus className="h-4 w-4" />} className="w-full sm:w-auto">
+            New Article
+          </Button>
         </Link>
       </div>
 
       {error && <Alert variant="error" message={error} />}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div className="rounded-xl bg-white border border-slate-200 p-6 shadow-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-600">Published Articles</span>
-            <div className="h-9 w-9 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
@@ -84,11 +89,11 @@ export function DashboardPage() {
 
         <Link
           to="/admin/blogs/new"
-          className="rounded-xl bg-white border border-slate-200 p-6 shadow-sm hover:border-brand-300 transition-colors group"
+          className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-brand-300 transition-colors group"
         >
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-600">Write</span>
-            <div className="h-9 w-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
               <PenSquare className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
@@ -100,11 +105,11 @@ export function DashboardPage() {
 
         <Link
           to="/admin/blogs"
-          className="rounded-xl bg-white border border-slate-200 p-6 shadow-sm hover:border-brand-300 transition-colors group"
+          className="sm:col-span-2 lg:col-span-1 rounded-xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-brand-300 transition-colors group"
         >
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-600">Library</span>
-            <div className="h-9 w-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
@@ -143,18 +148,19 @@ export function DashboardPage() {
             {recentBlogs.map((blog) => (
               <div
                 key={blog.id}
-                className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-slate-50 transition-colors"
+                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-slate-50 transition-colors"
               >
                 <div className="min-w-0">
                   <Link
                     to={`/admin/blogs/${blog.id}`}
+                    state={{ blog }}
                     className="text-base font-semibold text-slate-900 hover:text-brand-700 line-clamp-1"
                   >
                     {blog.title}
                   </Link>
                   <p className="mt-0.5 text-sm text-slate-600 line-clamp-1">{blog.description}</p>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
                   <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
                     {blog.category}
                   </span>

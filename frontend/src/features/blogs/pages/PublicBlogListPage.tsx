@@ -26,58 +26,74 @@ export function PublicBlogListPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === search) return;
     const timer = window.setTimeout(() => {
-      setSearch(searchInput);
+      setSearch(trimmed);
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
-  const fetchBlogs = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    const [sort, order] = sortKey.split(':') as [
-      'created_at' | 'updated_at' | 'title',
-      'asc' | 'desc',
-    ];
-    try {
-      const result = await blogService.listBlogs({
-        page,
-        limit: 9,
-        search,
-        category,
-        sort,
-        order,
-      });
-      setBlogs(result.items);
-      setTotal(result.total);
-      setTotalPages(result.total_pages);
-    } catch (err) {
-      setError(normalizeApiError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [page, search, category, sortKey]);
+  const fetchBlogs = useCallback(
+    async (signal?: AbortSignal) => {
+      setIsLoading(true);
+      setError(null);
+      const [sort, order] = sortKey.split(':') as [
+        'created_at' | 'updated_at' | 'title',
+        'asc' | 'desc',
+      ];
+      try {
+        const result = await blogService.listBlogs(
+          {
+            page,
+            limit: 9,
+            search,
+            category,
+            sort,
+            order,
+          },
+          signal
+        );
+        if (signal?.aborted) return;
+        setBlogs(result.items);
+        setTotal(result.total);
+        setTotalPages(result.total_pages);
+      } catch (err) {
+        if (signal?.aborted) return;
+        setError(normalizeApiError(err).message);
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [page, search, category, sortKey]
+  );
 
   useEffect(() => {
-    void fetchBlogs();
+    const controller = new AbortController();
+    void fetchBlogs(controller.signal);
+    return () => {
+      controller.abort();
+    };
   }, [fetchBlogs]);
 
   return (
     <div className="space-y-8">
       <div className="text-center max-w-2xl mx-auto space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
           Insights &amp; Stories
         </h1>
-        <p className="text-base text-slate-600">
+        <p className="text-sm sm:text-base text-slate-600">
           Thoughtful guides, practical tutorials, and fresh perspectives across technology, design,
           and productivity.
         </p>
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div className="md:col-span-6 relative">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3">
+        <div className="sm:col-span-2 md:col-span-6 relative">
           <Search
             className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
@@ -165,6 +181,7 @@ export function PublicBlogListPage() {
               >
                 <Link
                   to={`/blog-detail/${blog.id}`}
+                  state={{ blog }}
                   className="block aspect-video bg-slate-100 overflow-hidden"
                 >
                   {blog.image_url ? (
@@ -191,7 +208,7 @@ export function PublicBlogListPage() {
                     </span>
                   </div>
 
-                  <Link to={`/blog-detail/${blog.id}`}>
+                  <Link to={`/blog-detail/${blog.id}`} state={{ blog }}>
                     <h2 className="text-lg font-semibold text-slate-900 group-hover:text-brand-700 line-clamp-2 leading-snug">
                       {blog.title}
                     </h2>
@@ -202,6 +219,7 @@ export function PublicBlogListPage() {
 
                   <Link
                     to={`/blog-detail/${blog.id}`}
+                    state={{ blog }}
                     className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700"
                   >
                     Read article
@@ -214,12 +232,12 @@ export function PublicBlogListPage() {
 
           {totalPages > 1 && (
             <div className="pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-600 text-center sm:text-left">
                 Showing <span className="font-medium text-slate-900">{blogs.length}</span> of{' '}
                 <span className="font-medium text-slate-900">{total}</span> articles (Page {page} of{' '}
                 {totalPages})
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between sm:justify-end gap-2">
                 <Button
                   variant="secondary"
                   size="sm"

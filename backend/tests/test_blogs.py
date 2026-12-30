@@ -164,3 +164,30 @@ def test_upload_blog_image_rejects_invalid_type(auth_client):
     )
     assert res.status_code == 400
     assert "valid image file" in res.json()["message"].lower()
+
+
+def test_update_blog_duplicate_title_conflict(auth_client):
+    first = auth_client.post(f"{settings.api_prefix}/blogs", json=SAMPLE_BLOG)
+    second = auth_client.post(
+        f"{settings.api_prefix}/blogs",
+        json={**SAMPLE_BLOG, "title": "Second Unique Article"},
+    )
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+    second_id = second.json()["data"]["id"]
+    res = auth_client.put(
+        f"{settings.api_prefix}/blogs/{second_id}",
+        json={**SAMPLE_BLOG, "title": SAMPLE_BLOG["title"].lower()},
+    )
+    assert res.status_code == 409
+    assert "already exists" in res.json()["message"].lower()
+
+
+def test_list_blogs_empty_returns_zero_results(client):
+    res = client.get(f"{settings.api_prefix}/blogs?search=no-matching-title")
+    assert res.status_code == 200
+    data = res.json()["data"]
+    assert data["items"] == []
+    assert data["total"] == 0
+    assert data["total_pages"] == 1

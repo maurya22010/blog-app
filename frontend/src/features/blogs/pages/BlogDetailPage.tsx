@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { ArrowLeft, Calendar, Edit3, Trash2, User } from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
@@ -16,35 +16,45 @@ import type { Blog } from '../types/blog.types';
 export function BlogDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
   const { isAuthenticated } = useAuthStore();
 
-  const [blog, setBlog] = useState<Blog | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const stateBlog = (location.state as { blog?: Blog } | null)?.blog;
+  const initialBlog = stateBlog && stateBlog.id === id ? stateBlog : null;
+
+  const [blog, setBlog] = useState<Blog | null>(initialBlog);
+  const [isLoading, setIsLoading] = useState(!initialBlog);
   const [error, setError] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (!id) return;
-    let active = true;
+    if (initialBlog) {
+      setBlog(initialBlog);
+      setIsLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
     const loadBlog = async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const result = await blogService.getBlogById(id);
-        if (active) setBlog(result);
+        const result = await blogService.getBlogById(id, controller.signal);
+        if (!controller.signal.aborted) setBlog(result);
       } catch (err) {
-        if (active) setError(normalizeApiError(err).message);
+        if (!controller.signal.aborted) setError(normalizeApiError(err).message);
       } finally {
-        if (active) setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
     void loadBlog();
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, [id]);
+  }, [id, initialBlog]);
 
   const handleDelete = async () => {
     if (!blog) return;
@@ -98,7 +108,7 @@ export function BlogDetailPage() {
 
         {isAuthenticated && (
           <div className="flex items-center gap-2">
-            <Link to={`/admin/blogs/${blog.id}/edit`}>
+            <Link to={`/admin/blogs/${blog.id}/edit`} state={{ blog }}>
               <Button variant="secondary" size="sm" leftIcon={<Edit3 className="h-4 w-4" />}>
                 Edit
               </Button>
@@ -122,15 +132,17 @@ export function BlogDetailPage() {
           </div>
         )}
 
-        <div className="p-6 sm:p-10 space-y-6">
+        <div className="p-5 sm:p-8 lg:p-10 space-y-6">
           <div className="space-y-3">
             <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
               {blog.category}
             </span>
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight break-words">
               {blog.title}
             </h1>
-            <p className="text-lg text-slate-600 leading-relaxed">{blog.description}</p>
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed break-words">
+              {blog.description}
+            </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-slate-500 border-b border-slate-200 pb-5">
               <span className="inline-flex items-center gap-1.5">

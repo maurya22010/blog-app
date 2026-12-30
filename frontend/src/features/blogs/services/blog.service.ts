@@ -3,7 +3,7 @@ import type { ApiResponse } from '../../../types/api';
 import type { Blog, BlogPayload, BlogQueryParams, PaginatedBlogs } from '../types/blog.types';
 
 export const blogService = {
-  async listBlogs(params: BlogQueryParams = {}): Promise<PaginatedBlogs> {
+  async listBlogs(params: BlogQueryParams = {}, signal?: AbortSignal): Promise<PaginatedBlogs> {
     const query: Record<string, string | number> = {
       page: params.page ?? 1,
       limit: params.limit ?? 10,
@@ -19,12 +19,13 @@ export const blogService = {
 
     const { data } = await apiClient.get<ApiResponse<PaginatedBlogs>>('/blogs', {
       params: query,
+      signal,
     });
     return data.data;
   },
 
-  async getBlogById(id: string): Promise<Blog> {
-    const { data } = await apiClient.get<ApiResponse<Blog>>(`/blogs/${id}`);
+  async getBlogById(id: string, signal?: AbortSignal): Promise<Blog> {
+    const { data } = await apiClient.get<ApiResponse<Blog>>(`/blogs/${id}`, { signal });
     return data.data;
   },
 

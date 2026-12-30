@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
 import { Spinner } from '../../../components/common/Spinner';
@@ -12,38 +12,48 @@ import type { Blog, BlogPayload } from '../types/blog.types';
 export function EditBlogPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
 
-  const [blog, setBlog] = useState<Blog | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const stateBlog = (location.state as { blog?: Blog } | null)?.blog;
+  const initialBlog = stateBlog && stateBlog.id === id ? stateBlog : null;
+
+  const [blog, setBlog] = useState<Blog | null>(initialBlog);
+  const [isLoading, setIsLoading] = useState(!initialBlog);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    let active = true;
+    if (initialBlog) {
+      setBlog(initialBlog);
+      setIsLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
     const loadBlog = async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const result = await blogService.getBlogById(id);
-        if (active) setBlog(result);
+        const result = await blogService.getBlogById(id, controller.signal);
+        if (!controller.signal.aborted) setBlog(result);
       } catch (err) {
-        if (active) setError(normalizeApiError(err).message);
+        if (!controller.signal.aborted) setError(normalizeApiError(err).message);
       } finally {
-        if (active) setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
     void loadBlog();
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, [id]);
+  }, [id, initialBlog]);
 
   const handleSubmit = async (payload: BlogPayload) => {
     if (!id) return;
     const { blog: updated, message } = await blogService.updateBlog(id, payload);
     showToast(message, 'success');
-    navigate(`/admin/blogs/${updated.id}`, { replace: true });
+    navigate(`/admin/blogs/${updated.id}`, { replace: true, state: { blog: updated } });
   };
 
   if (isLoading) {

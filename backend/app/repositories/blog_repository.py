@@ -16,6 +16,12 @@ class BlogRepository:
         stmt = select(Blog).options(joinedload(Blog.author)).where(Blog.id == blog_id)
         return self.db.scalar(stmt)
 
+    def exists_by_title(self, title: str, exclude_id: Optional[str] = None) -> bool:
+        stmt = select(Blog.id).where(func.lower(Blog.title) == title.strip().lower()).limit(1)
+        if exclude_id is not None:
+            stmt = stmt.where(Blog.id != exclude_id)
+        return self.db.scalar(stmt) is not None
+
     def get_by_title(self, title: str, exclude_id: Optional[str] = None) -> Optional[Blog]:
         stmt = select(Blog).where(func.lower(Blog.title) == title.strip().lower())
         if exclude_id is not None:
@@ -50,6 +56,8 @@ class BlogRepository:
         if filters:
             count_stmt = count_stmt.where(*filters)
         total = self.db.scalar(count_stmt) or 0
+        if total == 0:
+            return [], 0
 
         stmt = (
             select(Blog)
@@ -83,7 +91,6 @@ class BlogRepository:
         )
         self.db.add(blog)
         self.db.commit()
-        self.db.refresh(blog)
         return self.get_by_id(blog.id) or blog
 
     def update(
@@ -101,7 +108,6 @@ class BlogRepository:
         blog.category = category
         blog.image_url = image_url
         self.db.commit()
-        self.db.refresh(blog)
         return self.get_by_id(blog.id) or blog
 
     def delete(self, blog: Blog) -> None:

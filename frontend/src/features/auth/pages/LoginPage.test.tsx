@@ -81,4 +81,16 @@ describe('LoginPage', () => {
       });
     });
   });
+
+  it('renders a Back to blogs link pointing to /blog', () => {
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>
+    );
+
+    const backLink = screen.getByRole('link', { name: /back to blogs/i });
+    expect(backLink).toBeInTheDocument();
+    expect(backLink).toHaveAttribute('href', '/blog');
+  });
 });

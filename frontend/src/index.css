@@ -9,14 +9,18 @@
 }
 
 /* TipTap Editor & Rendered Rich-Text Styles */
+.rich-content {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
 .rich-content h1 {
-  @apply text-3xl font-bold text-slate-900 mt-6 mb-3;
+  @apply text-2xl sm:text-3xl font-bold text-slate-900 mt-6 mb-3;
 }
 .rich-content h2 {
-  @apply text-2xl font-semibold text-slate-900 mt-5 mb-2.5;
+  @apply text-xl sm:text-2xl font-semibold text-slate-900 mt-5 mb-2.5;
 }
 .rich-content h3 {
-  @apply text-xl font-semibold text-slate-800 mt-4 mb-2;
+  @apply text-lg sm:text-xl font-semibold text-slate-800 mt-4 mb-2;
 }
 .rich-content p {
   @apply text-slate-700 leading-relaxed mb-3;
@@ -40,7 +44,7 @@
   @apply bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-sm font-mono;
 }
 .rich-content pre {
-  @apply bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto my-4 text-sm;
+  @apply bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto max-w-full my-4 text-sm;
 }
 .rich-content pre code {
   @apply bg-transparent text-inherit p-0;

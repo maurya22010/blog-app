@@ -78,8 +78,7 @@ class BlogService:
         return blog
 
     def create_blog(self, payload: BlogCreateRequest, admin: Admin) -> Blog:
-        existing = self.blog_repo.get_by_title(payload.title)
-        if existing:
+        if self.blog_repo.exists_by_title(payload.title):
             raise ConflictException(
                 message="A blog with this title already exists. Please choose another title.",
                 errors={
@@ -106,8 +105,7 @@ class BlogService:
     def update_blog(self, blog_id: str, payload: BlogUpdateRequest) -> Blog:
         blog = self.get_blog_by_id(blog_id)
 
-        existing = self.blog_repo.get_by_title(payload.title, exclude_id=blog_id)
-        if existing:
+        if self.blog_repo.exists_by_title(payload.title, exclude_id=blog_id):
             raise ConflictException(
                 message="A blog with this title already exists. Please choose another title.",
                 errors={
