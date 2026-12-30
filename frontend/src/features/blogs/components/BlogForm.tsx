@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ImagePlus, Loader2, Trash2, UploadCloud } from 'lucide-react';
+import { Clock, FileText, ImagePlus, Loader2, Tag, Trash2, UploadCloud } from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
 import { Button } from '../../../components/common/Button';
 import { FormField } from '../../../components/forms/FormField';
@@ -10,6 +10,7 @@ import { TextArea } from '../../../components/forms/TextArea';
 import { TextInput } from '../../../components/forms/TextInput';
 import { BLOG_CATEGORIES } from '../../../constants';
 import { normalizeApiError } from '../../../services/error-handler';
+import { countWords, estimateReadTime } from '../../../utils/formatters';
 import { blogSchema, type BlogFormValues } from '../schemas/blog.schema';
 import { blogService } from '../services/blog.service';
 import type { BlogPayload } from '../types/blog.types';
@@ -52,7 +53,10 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
   });
 
   const descriptionValue = watch('description') || '';
+  const contentValue = watch('content') || '';
   const imageUrlValue = watch('image_url') || '';
+  const wordCount = countWords(contentValue);
+  const readTimeLabel = estimateReadTime(contentValue);
 
   const handleImageFile = async (file: File) => {
     clearErrors('image_url');
@@ -143,7 +147,11 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
   };
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="w-full space-y-6">
+    <form
+      onSubmit={handleSubmit(handleFormSubmit)}
+      noValidate
+      className="w-full space-y-6 animate-fade-in"
+    >
       {formError && <Alert variant="error" message={formError} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -195,14 +203,27 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
                 />
               )}
             />
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1">
+                <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                {wordCount} {wordCount === 1 ? 'word' : 'words'}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                {readTimeLabel}
+              </span>
+            </div>
           </FormField>
         </div>
 
         {/* Right Sidebar Column */}
         <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
           {/* Category Card */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-slate-900">Publishing details</h3>
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-subtle p-5 sm:p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
+              <Tag className="h-4 w-4 text-[#5145E5]" aria-hidden="true" />
+              Publishing details
+            </h3>
             <FormField id="category" label="Category" required error={errors.category?.message}>
               <SelectInput
                 id="category"
@@ -218,11 +239,20 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
                 ))}
               </SelectInput>
             </FormField>
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span className="font-medium text-[#64748B]">Status</span>
+              <span className="inline-flex items-center rounded-full bg-[#DCFCE7] text-[#16A34A] px-2.5 py-0.5 font-semibold">
+                Published on save
+              </span>
+            </div>
           </div>
 
           {/* Cover Image Card */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-slate-900">Media</h3>
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-subtle p-5 sm:p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
+              <ImagePlus className="h-4 w-4 text-[#5145E5]" aria-hidden="true" />
+              Media
+            </h3>
             <FormField
               id="image_upload"
               label="Cover image"

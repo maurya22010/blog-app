@@ -1,4 +1,4 @@
-# Full-Stack Blog Management Application (BlogStudio)
+# Inkwell — Full-Stack Blog Management Application
 
 A production-quality Blog Management Application built with **React + TypeScript** (Vite, Zustand, React Hook Form, Zod, Axios, TipTap, Tailwind CSS) on the frontend and **Python FastAPI** (SQLAlchemy, PostgreSQL / SQLite, Alembic, JWT HttpOnly cookies, bcrypt, bleach) on the backend.
 

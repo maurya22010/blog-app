@@ -14,7 +14,7 @@ interface AuthState {
   clearSessionMessage: () => void;
 }
 
-const SESSION_HINT_KEY = 'blogstudio_has_session';
+const SESSION_HINT_KEY = 'inkwell_has_session';
 
 function hasSessionHint(): boolean {
   try {

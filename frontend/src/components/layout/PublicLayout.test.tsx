@@ -16,10 +16,10 @@ describe('PublicLayout', () => {
 
   it('hides the Dashboard link when visitor is not authenticated', () => {
     render(
-      <MemoryRouter initialEntries={['/blog']}>
+      <MemoryRouter initialEntries={['/blogs']}>
         <Routes>
           <Route element={<PublicLayout />}>
-            <Route path="/blog" element={<div>Blog List</div>} />
+            <Route path="/blogs" element={<div>Blog List</div>} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -43,10 +43,10 @@ describe('PublicLayout', () => {
     });
 
     render(
-      <MemoryRouter initialEntries={['/blog']}>
+      <MemoryRouter initialEntries={['/blogs']}>
         <Routes>
           <Route element={<PublicLayout />}>
-            <Route path="/blog" element={<div>Blog List</div>} />
+            <Route path="/blogs" element={<div>Blog List</div>} />
           </Route>
         </Routes>
       </MemoryRouter>

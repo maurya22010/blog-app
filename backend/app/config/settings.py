@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     )
 
     # Application
-    app_name: str = "Blog Management API"
+    app_name: str = "Inkwell API"
     app_env: str = "development"
     debug: bool = False
     api_prefix: str = "/api"

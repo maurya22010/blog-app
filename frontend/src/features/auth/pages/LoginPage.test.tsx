@@ -82,7 +82,7 @@ describe('LoginPage', () => {
     });
   });
 
-  it('renders a Back to blogs link pointing to /blog', () => {
+  it('renders a Back to blogs link pointing to /blogs', () => {
     render(
       <MemoryRouter>
         <LoginPage />
@@ -91,6 +91,6 @@ describe('LoginPage', () => {
 
     const backLink = screen.getByRole('link', { name: /back to blogs/i });
     expect(backLink).toBeInTheDocument();
-    expect(backLink).toHaveAttribute('href', '/blog');
+    expect(backLink).toHaveAttribute('href', '/blogs');
   });
 });

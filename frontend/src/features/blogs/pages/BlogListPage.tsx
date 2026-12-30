@@ -1,8 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Edit3, Eye, Plus, Search, Trash2 } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Edit3,
+  Eye,
+  FileText,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
 import { Button } from '../../../components/common/Button';
+import { CategoryBadge } from '../../../components/common/CategoryBadge';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog';
 import { EmptyState } from '../../../components/common/EmptyState';
 import { Spinner } from '../../../components/common/Spinner';
@@ -11,7 +23,7 @@ import { SelectInput } from '../../../components/forms/SelectInput';
 import { TextInput } from '../../../components/forms/TextInput';
 import { BLOG_CATEGORIES, PAGE_SIZE_OPTIONS, SORT_OPTIONS } from '../../../constants';
 import { normalizeApiError } from '../../../services/error-handler';
-import { formatDate } from '../../../utils/formatters';
+import { estimateReadTime, formatDate } from '../../../utils/formatters';
 import { blogService } from '../services/blog.service';
 import type { Blog } from '../types/blog.types';
 
@@ -107,7 +119,7 @@ export function BlogListPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Articles</h2>
@@ -134,8 +146,18 @@ export function BlogListPage() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by blog title..."
             aria-label="Search blogs by title"
-            className="pl-9"
+            className="pl-9 pr-9"
           />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => setSearchInput('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="lg:col-span-3">
@@ -226,24 +248,47 @@ export function BlogListPage() {
       ) : (
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           {/* Mobile Card List */}
-          <div className="divide-y divide-slate-200 md:hidden">
+          <div className="divide-y divide-slate-100 md:hidden">
             {blogs.map((blog) => (
-              <div key={blog.id} className="p-4 space-y-3">
-                <div className="space-y-1">
+              <div key={blog.id} className="p-4 space-y-3 hover:bg-slate-50/60 transition-colors">
+                <div className="flex items-start gap-3">
                   <Link
                     to={`/admin/blogs/${blog.id}`}
                     state={{ blog }}
-                    className="font-semibold text-slate-900 hover:text-brand-700 line-clamp-2"
+                    className="h-14 w-20 rounded-lg bg-slate-100 overflow-hidden shrink-0"
                   >
-                    {blog.title}
+                    {blog.image_url ? (
+                      <img src={blog.image_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="h-full w-full flex items-center justify-center text-slate-300">
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                    )}
                   </Link>
-                  <p className="text-sm text-slate-500 line-clamp-2">{blog.description}</p>
+                  <div className="min-w-0 space-y-1">
+                    <Link
+                      to={`/admin/blogs/${blog.id}`}
+                      state={{ blog }}
+                      className="font-semibold text-slate-900 hover:text-brand-700 line-clamp-2 text-sm leading-snug"
+                    >
+                      {blog.title}
+                    </Link>
+                    <p className="text-xs text-slate-500 line-clamp-2">{blog.description}</p>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
-                      {blog.category}
+                    <CategoryBadge
+                      category={blog.category}
+                      onClick={() => {
+                        setCategory(blog.category);
+                        setPage(1);
+                      }}
+                    />
+                    <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {estimateReadTime(blog.content)}
                     </span>
                     <span className="text-xs text-slate-500">{formatDate(blog.created_at)}</span>
                   </div>
@@ -298,25 +343,54 @@ export function BlogListPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-100">
                 {blogs.map((blog) => (
-                  <tr key={blog.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={blog.id} className="hover:bg-slate-50/80 transition-colors group">
                     <td className="px-6 py-4 max-w-md">
-                      <Link
-                        to={`/admin/blogs/${blog.id}`}
-                        state={{ blog }}
-                        className="font-semibold text-slate-900 hover:text-brand-700 line-clamp-1"
-                      >
-                        {blog.title}
-                      </Link>
-                      <p className="mt-0.5 text-sm text-slate-500 line-clamp-1">
-                        {blog.description}
-                      </p>
+                      <div className="flex items-center gap-3.5">
+                        <Link
+                          to={`/admin/blogs/${blog.id}`}
+                          state={{ blog }}
+                          className="h-12 w-16 rounded-lg bg-slate-100 overflow-hidden shrink-0"
+                        >
+                          {blog.image_url ? (
+                            <img
+                              src={blog.image_url}
+                              alt=""
+                              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          ) : (
+                            <div className="h-full w-full flex items-center justify-center text-slate-300">
+                              <FileText className="h-4 w-4" aria-hidden="true" />
+                            </div>
+                          )}
+                        </Link>
+                        <div className="min-w-0">
+                          <Link
+                            to={`/admin/blogs/${blog.id}`}
+                            state={{ blog }}
+                            className="font-semibold text-slate-900 hover:text-brand-700 line-clamp-1 transition-colors"
+                          >
+                            {blog.title}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-slate-500 line-clamp-1">
+                            {blog.description}
+                          </p>
+                          <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-400">
+                            <Clock className="h-3 w-3" aria-hidden="true" />
+                            {estimateReadTime(blog.content)}
+                          </span>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
-                        {blog.category}
-                      </span>
+                      <CategoryBadge
+                        category={blog.category}
+                        onClick={() => {
+                          setCategory(blog.category);
+                          setPage(1);
+                        }}
+                      />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
                       {formatDate(blog.created_at)}

@@ -25,7 +25,7 @@ describe('useAuthStore.initializeAuth', () => {
   });
 
   it('deduplicates concurrent initializeAuth calls into a single API request when logged in', async () => {
-    window.localStorage.setItem('blogstudio_has_session', '1');
+    window.localStorage.setItem('inkwell_has_session', '1');
 
     let resolveAdmin: (value: {
       id: string;
@@ -61,12 +61,12 @@ describe('useAuthStore.initializeAuth', () => {
   });
 
   it('clears the session hint if /auth/me fails', async () => {
-    window.localStorage.setItem('blogstudio_has_session', '1');
+    window.localStorage.setItem('inkwell_has_session', '1');
     vi.spyOn(authService, 'getCurrentAdmin').mockRejectedValue(new Error('Unauthorized'));
 
     await useAuthStore.getState().initializeAuth();
 
-    expect(window.localStorage.getItem('blogstudio_has_session')).toBeNull();
+    expect(window.localStorage.getItem('inkwell_has_session')).toBeNull();
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useAuthStore.getState().isLoading).toBe(false);
   });

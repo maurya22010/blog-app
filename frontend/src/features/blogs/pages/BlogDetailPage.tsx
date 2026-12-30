@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
-import { ArrowLeft, Calendar, Edit3, Trash2, User } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Clock, Edit3, Share2, Trash2 } from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
 import { Button } from '../../../components/common/Button';
+import { CategoryBadge } from '../../../components/common/CategoryBadge';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog';
 import { Spinner } from '../../../components/common/Spinner';
 import { useToast } from '../../../components/common/ToastContext';
 import { normalizeApiError } from '../../../services/error-handler';
-import { formatDate } from '../../../utils/formatters';
+import { estimateReadTime, formatDate } from '../../../utils/formatters';
 import { useAuthStore } from '../../auth/store/auth.store';
 import { blogService } from '../services/blog.service';
 import type { Blog } from '../types/blog.types';
@@ -28,6 +29,7 @@ export function BlogDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -71,6 +73,19 @@ export function BlogDetailPage() {
     }
   };
 
+  const handleCopyPublicLink = async () => {
+    if (!blog) return;
+    try {
+      const publicUrl = `${window.location.origin}/blogs/${blog.id}`;
+      await navigator.clipboard.writeText(publicUrl);
+      setCopied(true);
+      showToast('Public link copied to clipboard.', 'success');
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      showToast('Could not copy link.', 'error');
+    }
+  };
+
   if (isLoading) {
     return <Spinner label="Loading blog..." />;
   }
@@ -96,18 +111,32 @@ export function BlogDetailPage() {
   const sanitizedHtml = DOMPurify.sanitize(blog.content);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-[760px] mx-auto space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/admin/blogs"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to blogs
         </Link>
 
         {isAuthenticated && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={
+                copied ? (
+                  <Check className="h-4 w-4 text-emerald-600" />
+                ) : (
+                  <Share2 className="h-4 w-4" />
+                )
+              }
+              onClick={handleCopyPublicLink}
+            >
+              {copied ? 'Copied' : 'Copy link'}
+            </Button>
             <Link to={`/admin/blogs/${blog.id}/edit`} state={{ blog }}>
               <Button variant="secondary" size="sm" leftIcon={<Edit3 className="h-4 w-4" />}>
                 Edit
@@ -125,7 +154,7 @@ export function BlogDetailPage() {
         )}
       </div>
 
-      <article className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <article className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         {blog.image_url && (
           <div className="aspect-video w-full bg-slate-100 overflow-hidden">
             <img src={blog.image_url} alt={blog.title} className="w-full h-full object-cover" />
@@ -133,28 +162,34 @@ export function BlogDetailPage() {
         )}
 
         <div className="p-5 sm:p-8 lg:p-10 space-y-6">
-          <div className="space-y-3">
-            <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
-              {blog.category}
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight break-words">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <CategoryBadge category={blog.category} size="md" />
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B]">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                {estimateReadTime(blog.content)}
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight break-words">
               {blog.title}
             </h1>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed break-words">
               {blog.description}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-slate-500 border-b border-slate-200 pb-5">
+            <div className="flex flex-wrap items-center gap-4 pt-3 text-sm text-slate-500 border-b border-slate-200 pb-5">
+              {blog.author && (
+                <span className="inline-flex items-center gap-2 font-medium text-slate-700 capitalize">
+                  <span className="h-7 w-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-semibold uppercase">
+                    {blog.author.username.slice(0, 1)}
+                  </span>
+                  {blog.author.username}
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" aria-hidden="true" />
                 {formatDate(blog.created_at)}
               </span>
-              {blog.author && (
-                <span className="inline-flex items-center gap-1.5 capitalize">
-                  <User className="h-4 w-4" aria-hidden="true" />
-                  {blog.author.username}
-                </span>
-              )}
             </div>
           </div>
 

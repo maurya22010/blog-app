@@ -32,11 +32,11 @@ describe('PublicBlogDetailPage', () => {
     render(
       <MemoryRouter
         initialEntries={[
-          { pathname: `/blog-detail/${sampleBlog.id}`, state: { blog: sampleBlog } },
+          { pathname: `/blogs/${sampleBlog.id}`, state: { blog: sampleBlog } },
         ]}
       >
         <Routes>
-          <Route path="/blog-detail/:id" element={<PublicBlogDetailPage />} />
+          <Route path="/blogs/:id" element={<PublicBlogDetailPage />} />
         </Routes>
       </MemoryRouter>
     );
@@ -49,9 +49,9 @@ describe('PublicBlogDetailPage', () => {
     const spy = vi.spyOn(blogService, 'getBlogById').mockResolvedValue(sampleBlog);
 
     render(
-      <MemoryRouter initialEntries={[`/blog-detail/${sampleBlog.id}`]}>
+      <MemoryRouter initialEntries={[`/blogs/${sampleBlog.id}`]}>
         <Routes>
-          <Route path="/blog-detail/:id" element={<PublicBlogDetailPage />} />
+          <Route path="/blogs/:id" element={<PublicBlogDetailPage />} />
         </Routes>
       </MemoryRouter>
     );

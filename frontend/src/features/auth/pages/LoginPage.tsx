@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
 import { Button } from '../../../components/common/Button';
 import { FormField } from '../../../components/forms/FormField';
@@ -59,19 +59,32 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 flex flex-col justify-center items-center p-4">
-      <div className="w-full max-w-md">
+    <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 flex flex-col justify-center items-center p-4 overflow-hidden">
+      <div
+        className="pointer-events-none absolute inset-0 bg-dot-pattern opacity-40"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-100/60 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-indigo-100/60 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative w-full max-w-md animate-fade-in">
         <div className="text-center mb-8">
-          <div className="mx-auto h-12 w-12 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md mb-4">
-            <Lock className="h-6 w-6" aria-hidden="true" />
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center font-bold text-xl shadow-lg shadow-brand-600/25 mb-4">
+            I
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">BlogStudio Admin</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Inkwell Admin</h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Sign in to manage and publish your articles.
+            Sign in to manage, draft, and publish your articles.
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div className="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
           {sessionMessage && <Alert variant="info" message={sessionMessage} className="mb-5" />}
           {submitError && <Alert variant="error" message={submitError} className="mb-5" />}
 
@@ -104,7 +117,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -119,11 +132,16 @@ export function LoginPage() {
               {isSubmitting ? 'Signing in...' : 'Sign in'}
             </Button>
           </form>
+
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs text-slate-500">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            Protected with HttpOnly JWT sessions
+          </div>
         </div>
 
         <div className="mt-6 text-center">
           <Link
-            to="/blog"
+            to="/blogs"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -11,7 +11,7 @@ export function NotFoundPage() {
         Sorry, we couldn&apos;t find the page you were looking for. It may have been moved or
         removed.
       </p>
-      <Link to="/blog" className="mt-6">
+      <Link to="/blogs" className="mt-6">
         <Button leftIcon={<Home className="h-4 w-4" />}>Back to Articles</Button>
       </Link>
     </div>
