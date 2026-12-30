@@ -25,9 +25,7 @@ export function CreateBlogPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to articles
         </Link>
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-          New Article
-        </h2>
+        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">New Article</h2>
         <p className="mt-1 text-sm text-slate-600">
           Add a cover image, pick a category, and write your story below.
         </p>

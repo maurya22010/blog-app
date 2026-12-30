@@ -1,11 +1,6 @@
 import { apiClient } from '../../../services/api-client';
 import type { ApiResponse } from '../../../types/api';
-import type {
-  Blog,
-  BlogPayload,
-  BlogQueryParams,
-  PaginatedBlogs,
-} from '../types/blog.types';
+import type { Blog, BlogPayload, BlogQueryParams, PaginatedBlogs } from '../types/blog.types';
 
 export const blogService = {
   async listBlogs(params: BlogQueryParams = {}): Promise<PaginatedBlogs> {
@@ -38,10 +33,7 @@ export const blogService = {
     return { blog: data.data, message: data.message };
   },
 
-  async updateBlog(
-    id: string,
-    payload: BlogPayload
-  ): Promise<{ blog: Blog; message: string }> {
+  async updateBlog(id: string, payload: BlogPayload): Promise<{ blog: Blog; message: string }> {
     const { data } = await apiClient.put<ApiResponse<Blog>>(`/blogs/${id}`, payload);
     return { blog: data.data, message: data.message };
   },

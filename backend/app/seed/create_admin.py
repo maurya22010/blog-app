@@ -13,9 +13,7 @@ logger = logging.getLogger(__name__)
 def seed_admin() -> None:
     """Create the single default admin account from environment variables."""
     if not settings.admin_email or not settings.admin_password:
-        logger.error(
-            "ADMIN_EMAIL and ADMIN_PASSWORD must be set in your .env file before seeding."
-        )
+        logger.error("ADMIN_EMAIL and ADMIN_PASSWORD must be set in your .env file before seeding.")
         sys.exit(1)
 
     db = SessionLocal()

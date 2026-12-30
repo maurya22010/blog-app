@@ -73,11 +73,7 @@ export function PublicBlogDetailPage() {
       <article className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {blog.image_url && (
           <div className="aspect-video w-full bg-slate-100 overflow-hidden">
-            <img
-              src={blog.image_url}
-              alt={blog.title}
-              className="w-full h-full object-cover"
-            />
+            <img src={blog.image_url} alt={blog.title} className="w-full h-full object-cover" />
           </div>
         )}
 
@@ -105,10 +101,7 @@ export function PublicBlogDetailPage() {
             </div>
           </div>
 
-          <div
-            className="rich-content"
-            dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
-          />
+          <div className="rich-content" dangerouslySetInnerHTML={{ __html: sanitizedHtml }} />
         </div>
       </article>
     </div>

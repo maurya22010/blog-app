@@ -8,6 +8,7 @@ Create Date: 2026-12-29
 from typing import Sequence, Union
 
 import sqlalchemy as sa
+
 from alembic import op
 
 revision: str = "0001_initial"
@@ -75,7 +76,9 @@ def upgrade() -> None:
         ["refresh_token_hash"],
         unique=True,
     )
-    op.create_index("ix_refresh_sessions_admin_expires", "refresh_sessions", ["admin_id", "expires_at"])
+    op.create_index(
+        "ix_refresh_sessions_admin_expires", "refresh_sessions", ["admin_id", "expires_at"]
+    )
 
 
 def downgrade() -> None:

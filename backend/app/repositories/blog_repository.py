@@ -13,11 +13,7 @@ class BlogRepository:
         self.db = db
 
     def get_by_id(self, blog_id: str) -> Optional[Blog]:
-        stmt = (
-            select(Blog)
-            .options(joinedload(Blog.author))
-            .where(Blog.id == blog_id)
-        )
+        stmt = select(Blog).options(joinedload(Blog.author)).where(Blog.id == blog_id)
         return self.db.scalar(stmt)
 
     def get_by_title(self, title: str, exclude_id: Optional[str] = None) -> Optional[Blog]:

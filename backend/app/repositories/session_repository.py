@@ -30,9 +30,7 @@ class SessionRepository:
         return session
 
     def get_by_token_hash(self, refresh_token_hash: str) -> Optional[RefreshSession]:
-        stmt = select(RefreshSession).where(
-            RefreshSession.refresh_token_hash == refresh_token_hash
-        )
+        stmt = select(RefreshSession).where(RefreshSession.refresh_token_hash == refresh_token_hash)
         return self.db.scalar(stmt)
 
     def revoke(self, session: RefreshSession) -> RefreshSession:

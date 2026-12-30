@@ -15,9 +15,7 @@ class Blog(Base):
     """Blog post model."""
 
     __tablename__ = "blogs"
-    __table_args__ = (
-        Index("ix_blogs_category_created_at", "category", "created_at"),
-    )
+    __table_args__ = (Index("ix_blogs_category_created_at", "category", "created_at"),)
 
     id: Mapped[str] = mapped_column(
         String(36),

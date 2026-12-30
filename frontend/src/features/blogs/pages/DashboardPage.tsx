@@ -152,17 +152,13 @@ export function DashboardPage() {
                   >
                     {blog.title}
                   </Link>
-                  <p className="mt-0.5 text-sm text-slate-600 line-clamp-1">
-                    {blog.description}
-                  </p>
+                  <p className="mt-0.5 text-sm text-slate-600 line-clamp-1">{blog.description}</p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
                     {blog.category}
                   </span>
-                  <span className="text-xs text-slate-500">
-                    {formatDate(blog.created_at)}
-                  </span>
+                  <span className="text-xs text-slate-500">{formatDate(blog.created_at)}</span>
                 </div>
               </div>
             ))}

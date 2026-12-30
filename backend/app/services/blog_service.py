@@ -74,9 +74,7 @@ class BlogService:
     def get_blog_by_id(self, blog_id: str) -> Blog:
         blog = self.blog_repo.get_by_id(blog_id)
         if not blog:
-            raise NotFoundException(
-                "Sorry, we couldn't find this blog. It may have been removed."
-            )
+            raise NotFoundException("Sorry, we couldn't find this blog. It may have been removed.")
         return blog
 
     def create_blog(self, payload: BlogCreateRequest, admin: Admin) -> Blog:

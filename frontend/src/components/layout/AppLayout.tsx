@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import {
-  ExternalLink,
-  FileText,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  PenSquare,
-  X,
-} from 'lucide-react';
+import { ExternalLink, FileText, LayoutDashboard, LogOut, Menu, PenSquare, X } from 'lucide-react';
 import { useAuthStore } from '../../features/auth/store/auth.store';
 import { useToast } from '../common/ToastContext';
 
@@ -123,9 +115,7 @@ export function AppLayout() {
           {admin && (
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-medium text-slate-900 leading-tight">
-                  {admin.username}
-                </p>
+                <p className="text-sm font-medium text-slate-900 leading-tight">{admin.username}</p>
                 <p className="text-xs text-slate-500">{admin.email}</p>
               </div>
               <div

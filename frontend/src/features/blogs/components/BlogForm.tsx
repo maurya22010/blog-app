@@ -25,12 +25,7 @@ interface BlogFormProps {
   onCancel: () => void;
 }
 
-export function BlogForm({
-  defaultValues,
-  submitLabel,
-  onSubmit,
-  onCancel,
-}: BlogFormProps) {
+export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: BlogFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -148,11 +143,7 @@ export function BlogForm({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(handleFormSubmit)}
-      noValidate
-      className="w-full space-y-6"
-    >
+    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="w-full space-y-6">
       {formError && <Alert variant="error" message={formError} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -191,12 +182,7 @@ export function BlogForm({
             />
           </FormField>
 
-          <FormField
-            id="content"
-            label="Article content"
-            required
-            error={errors.content?.message}
-          >
+          <FormField id="content" label="Article content" required error={errors.content?.message}>
             <Controller
               name="content"
               control={control}
@@ -217,12 +203,7 @@ export function BlogForm({
           {/* Category Card */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
             <h3 className="text-sm font-semibold text-slate-900">Publishing details</h3>
-            <FormField
-              id="category"
-              label="Category"
-              required
-              error={errors.category?.message}
-            >
+            <FormField id="category" label="Category" required error={errors.category?.message}>
               <SelectInput
                 id="category"
                 hasError={Boolean(errors.category)}
@@ -305,7 +286,11 @@ export function BlogForm({
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
-                    if ((e.key === 'Enter' || e.key === ' ') && !isSubmitting && !isUploadingImage) {
+                    if (
+                      (e.key === 'Enter' || e.key === ' ') &&
+                      !isSubmitting &&
+                      !isUploadingImage
+                    ) {
                       e.preventDefault();
                       fileInputRef.current?.click();
                     }
@@ -320,7 +305,10 @@ export function BlogForm({
                 >
                   {isUploadingImage ? (
                     <>
-                      <Loader2 className="h-6 w-6 animate-spin text-brand-600 mb-2" aria-hidden="true" />
+                      <Loader2
+                        className="h-6 w-6 animate-spin text-brand-600 mb-2"
+                        aria-hidden="true"
+                      />
                       <p className="text-sm font-medium text-slate-700">Uploading image...</p>
                     </>
                   ) : (

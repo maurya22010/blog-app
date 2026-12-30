@@ -22,20 +22,14 @@ class AuthService:
         self.admin_repo = AdminRepository(db)
         self.session_repo = SessionRepository(db)
 
-    def authenticate_admin(
-        self, email: str, password: str
-    ) -> Tuple[Admin, str, str]:
+    def authenticate_admin(self, email: str, password: str) -> Tuple[Admin, str, str]:
         """Verify admin credentials and issue access and refresh tokens."""
         admin = self.admin_repo.get_by_email(email)
         if not admin or not admin.is_active:
-            raise UnauthorizedException(
-                "The email or password is incorrect. Please try again."
-            )
+            raise UnauthorizedException("The email or password is incorrect. Please try again.")
 
         if not verify_password(password, admin.password_hash):
-            raise UnauthorizedException(
-                "The email or password is incorrect. Please try again."
-            )
+            raise UnauthorizedException("The email or password is incorrect. Please try again.")
 
         access_token, _ = create_access_token(admin_id=admin.id, email=admin.email)
         refresh_token, refresh_expires_at = create_refresh_token(admin_id=admin.id)
@@ -47,49 +41,35 @@ class AuthService:
         )
         return admin, access_token, refresh_token
 
-    def refresh_tokens(
-        self, refresh_token: Optional[str]
-    ) -> Tuple[Admin, str, str]:
+    def refresh_tokens(self, refresh_token: Optional[str]) -> Tuple[Admin, str, str]:
         """Validate the refresh token & session, rotate it, and issue new tokens."""
         if not refresh_token:
-            raise UnauthorizedException(
-                "Your session has expired. Please sign in again."
-            )
+            raise UnauthorizedException("Your session has expired. Please sign in again.")
 
         payload = decode_refresh_token(refresh_token)
         admin_id = str(payload.get("sub", "")).strip()
         if not admin_id:
-            raise UnauthorizedException(
-                "Your session has expired. Please sign in again."
-            )
+            raise UnauthorizedException("Your session has expired. Please sign in again.")
 
         token_hash = hash_token(refresh_token)
         existing_session = self.session_repo.get_by_token_hash(token_hash)
 
         if not existing_session:
-            raise UnauthorizedException(
-                "Your session has expired. Please sign in again."
-            )
+            raise UnauthorizedException("Your session has expired. Please sign in again.")
 
         if existing_session.is_revoked:
             # Reuse of a revoked refresh token detected: revoke all active sessions for safety.
             self.session_repo.revoke_all_for_admin(admin_id)
-            raise UnauthorizedException(
-                "Your session has expired. Please sign in again."
-            )
+            raise UnauthorizedException("Your session has expired. Please sign in again.")
 
         if existing_session.is_expired:
             self.session_repo.revoke(existing_session)
-            raise UnauthorizedException(
-                "Your session has expired. Please sign in again."
-            )
+            raise UnauthorizedException("Your session has expired. Please sign in again.")
 
         admin = self.admin_repo.get_by_id(admin_id)
         if not admin or not admin.is_active:
             self.session_repo.revoke(existing_session)
-            raise UnauthorizedException(
-                "Your session has expired. Please sign in again."
-            )
+            raise UnauthorizedException("Your session has expired. Please sign in again.")
 
         # Rotate refresh token: revoke old session and create a fresh one.
         self.session_repo.revoke(existing_session)

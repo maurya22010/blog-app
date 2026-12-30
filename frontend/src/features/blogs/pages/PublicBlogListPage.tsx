@@ -36,7 +36,10 @@ export function PublicBlogListPage() {
   const fetchBlogs = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    const [sort, order] = sortKey.split(':') as ['created_at' | 'updated_at' | 'title', 'asc' | 'desc'];
+    const [sort, order] = sortKey.split(':') as [
+      'created_at' | 'updated_at' | 'title',
+      'asc' | 'desc',
+    ];
     try {
       const result = await blogService.listBlogs({
         page,
@@ -67,7 +70,8 @@ export function PublicBlogListPage() {
           Insights &amp; Stories
         </h1>
         <p className="text-base text-slate-600">
-          Thoughtful guides, practical tutorials, and fresh perspectives across technology, design, and productivity.
+          Thoughtful guides, practical tutorials, and fresh perspectives across technology, design,
+          and productivity.
         </p>
       </div>
 
@@ -159,7 +163,10 @@ export function PublicBlogListPage() {
                 key={blog.id}
                 className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow group"
               >
-                <Link to={`/blog-detail/${blog.id}`} className="block aspect-video bg-slate-100 overflow-hidden">
+                <Link
+                  to={`/blog-detail/${blog.id}`}
+                  className="block aspect-video bg-slate-100 overflow-hidden"
+                >
                   {blog.image_url ? (
                     <img
                       src={blog.image_url}
@@ -209,7 +216,8 @@ export function PublicBlogListPage() {
             <div className="pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-sm text-slate-600">
                 Showing <span className="font-medium text-slate-900">{blogs.length}</span> of{' '}
-                <span className="font-medium text-slate-900">{total}</span> articles (Page {page} of {totalPages})
+                <span className="font-medium text-slate-900">{total}</span> articles (Page {page} of{' '}
+                {totalPages})
               </p>
               <div className="flex items-center gap-2">
                 <Button

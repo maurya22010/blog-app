@@ -55,9 +55,7 @@ async def upload_blog_image(
     content_type = (file.content_type or "").lower()
     extension = ALLOWED_IMAGE_TYPES.get(content_type)
     if not extension:
-        raise BadRequestException(
-            "Please upload a valid image file (JPG, PNG, WebP, or GIF)."
-        )
+        raise BadRequestException("Please upload a valid image file (JPG, PNG, WebP, or GIF).")
 
     contents = await file.read()
     if not contents:

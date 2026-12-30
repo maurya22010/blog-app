@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Edit3,
-  Eye,
-  Plus,
-  Search,
-  Trash2,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Edit3, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { Alert } from '../../../components/common/Alert';
 import { Button } from '../../../components/common/Button';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog';
@@ -52,7 +44,10 @@ export function BlogListPage() {
   const fetchBlogs = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    const [sort, order] = sortKey.split(':') as ['created_at' | 'updated_at' | 'title', 'asc' | 'desc'];
+    const [sort, order] = sortKey.split(':') as [
+      'created_at' | 'updated_at' | 'title',
+      'asc' | 'desc',
+    ];
     try {
       const result = await blogService.listBlogs({
         page,
@@ -288,8 +283,8 @@ export function BlogListPage() {
           <div className="px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
             <p className="text-sm text-slate-600">
               Showing <span className="font-medium text-slate-900">{blogs.length}</span> of{' '}
-              <span className="font-medium text-slate-900">{total}</span> blogs (Page{' '}
-              {page} of {totalPages})
+              <span className="font-medium text-slate-900">{total}</span> blogs (Page {page} of{' '}
+              {totalPages})
             </p>
             <div className="flex items-center gap-2">
               <Button

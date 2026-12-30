@@ -15,9 +15,7 @@ class RefreshSession(Base):
     """Tracks issued refresh tokens server-side using their SHA-256 hash."""
 
     __tablename__ = "refresh_sessions"
-    __table_args__ = (
-        Index("ix_refresh_sessions_admin_expires", "admin_id", "expires_at"),
-    )
+    __table_args__ = (Index("ix_refresh_sessions_admin_expires", "admin_id", "expires_at"),)
 
     id: Mapped[str] = mapped_column(
         String(36),

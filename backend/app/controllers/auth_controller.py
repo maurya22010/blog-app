@@ -31,9 +31,7 @@ class AuthController:
 
     def refresh(self, request: Request) -> JSONResponse:
         refresh_token = request.cookies.get(settings.refresh_cookie_name)
-        admin, access_token, new_refresh_token = self.service.refresh_tokens(
-            refresh_token
-        )
+        admin, access_token, new_refresh_token = self.service.refresh_tokens(refresh_token)
         admin_data = AdminResponse.model_validate(admin).model_dump(mode="json")
         response = success_response(
             message="Your session has been refreshed.",

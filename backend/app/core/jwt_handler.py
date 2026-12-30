@@ -8,7 +8,6 @@ from jose import ExpiredSignatureError, JWTError, jwt
 from app.config.settings import settings
 from app.core.exceptions import UnauthorizedException
 
-
 ACCESS_TOKEN_TYPE = "access"
 REFRESH_TOKEN_TYPE = "refresh"
 
@@ -32,9 +31,7 @@ def create_access_token(admin_id: str, email: str) -> Tuple[str, datetime]:
 
 def create_refresh_token(admin_id: str) -> Tuple[str, datetime]:
     """Create a signed JWT refresh token valid for the configured hours."""
-    expires_at = datetime.now(timezone.utc) + timedelta(
-        hours=settings.refresh_token_expire_hours
-    )
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=settings.refresh_token_expire_hours)
     payload: Dict[str, Any] = {
         "sub": str(admin_id),
         "type": REFRESH_TOKEN_TYPE,

@@ -14,11 +14,9 @@ export const blogSchema = z.object({
     .trim()
     .min(1, 'Please add a short description.')
     .max(300, 'Your description cannot exceed 300 characters.'),
-  content: z
-    .string()
-    .refine((value) => stripHtml(value).length > 0, {
-      message: 'Please write some content before saving.',
-    }),
+  content: z.string().refine((value) => stripHtml(value).length > 0, {
+    message: 'Please write some content before saving.',
+  }),
   category: z
     .string()
     .trim()
@@ -31,17 +29,14 @@ export const blogSchema = z.object({
     .string()
     .trim()
     .min(1, 'Please upload a cover image.')
-    .refine(
-      (value) => {
-        try {
-          const parsed = new URL(value);
-          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-        } catch {
-          return false;
-        }
-      },
-      'Please enter a valid image URL starting with http:// or https://.'
-    ),
+    .refine((value) => {
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }, 'Please enter a valid image URL starting with http:// or https://.'),
 });
 
 export type BlogFormValues = z.infer<typeof blogSchema>;

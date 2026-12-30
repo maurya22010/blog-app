@@ -2,7 +2,6 @@ from uuid import UUID
 
 from app.config.settings import settings
 
-
 SAMPLE_BLOG = {
     "title": "Getting Started with FastAPI",
     "description": "A concise guide to building clean REST APIs with FastAPI and SQLAlchemy.",

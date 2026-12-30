@@ -48,11 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 ? 'bg-red-50 border-red-200 text-red-900'
                 : 'bg-slate-900 border-slate-800 text-white';
           const Icon =
-            toast.type === 'success'
-              ? CheckCircle2
-              : toast.type === 'error'
-                ? AlertCircle
-                : Info;
+            toast.type === 'success' ? CheckCircle2 : toast.type === 'error' ? AlertCircle : Info;
 
           return (
             <div
