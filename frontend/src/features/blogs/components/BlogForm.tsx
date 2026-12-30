@@ -166,7 +166,7 @@ export function BlogForm({ defaultValues, submitLabel, onSubmit, onCancel }: Blo
           >
             <TextInput
               id="title"
-              placeholder="e.g., How to Build a Clean React Architecture"
+              placeholder="e.g., How to Build a Clean Editorial Workflow"
               hasError={Boolean(errors.title)}
               disabled={isSubmitting}
               {...register('title')}
