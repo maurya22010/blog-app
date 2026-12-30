@@ -5,6 +5,7 @@ import { useAuthStore } from './auth.store';
 describe('useAuthStore.initializeAuth', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    window.localStorage.clear();
     useAuthStore.setState({
       admin: null,
       isAuthenticated: false,
@@ -13,7 +14,19 @@ describe('useAuthStore.initializeAuth', () => {
     });
   });
 
-  it('deduplicates concurrent initializeAuth calls into a single API request', async () => {
+  it('skips calling /auth/me when there is no active session hint', async () => {
+    const spy = vi.spyOn(authService, 'getCurrentAdmin');
+
+    await useAuthStore.getState().initializeAuth();
+
+    expect(spy).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().isLoading).toBe(false);
+  });
+
+  it('deduplicates concurrent initializeAuth calls into a single API request when logged in', async () => {
+    window.localStorage.setItem('blogstudio_has_session', '1');
+
     let resolveAdmin: (value: {
       id: string;
       username: string;
@@ -44,6 +57,17 @@ describe('useAuthStore.initializeAuth', () => {
 
     expect(spy).toHaveBeenCalledTimes(1);
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().isLoading).toBe(false);
+  });
+
+  it('clears the session hint if /auth/me fails', async () => {
+    window.localStorage.setItem('blogstudio_has_session', '1');
+    vi.spyOn(authService, 'getCurrentAdmin').mockRejectedValue(new Error('Unauthorized'));
+
+    await useAuthStore.getState().initializeAuth();
+
+    expect(window.localStorage.getItem('blogstudio_has_session')).toBeNull();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useAuthStore.getState().isLoading).toBe(false);
   });
 });

@@ -23,7 +23,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="h-screen supports-[height:100dvh]:h-[100dvh] overflow-hidden bg-slate-50 flex">
+    <div className="fixed inset-0 overflow-hidden bg-slate-50 flex">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
